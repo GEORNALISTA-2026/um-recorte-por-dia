@@ -782,7 +782,7 @@ let cropImageObjectUrl=null;
 
 async function isHeicFile(file){
   const type=(file.type||"").toLowerCase(),name=(file.name||"").toLowerCase();
-  if(type.includes("heic")||type.includes("heif")||/\\.(heic|heif)$/.test(name))return true;
+  if(type.includes("heic")||type.includes("heif")||/\.(heic|heif)$/.test(name))return true;
   try{
     const bytes=new Uint8Array(await file.slice(0,96).arrayBuffer());
     let header="";for(let i=0;i<bytes.length;i++)header+=String.fromCharCode(bytes[i]);
@@ -836,7 +836,7 @@ async function openCrop(file,target){
   releaseCropImage();
   try{
     const heic=await isHeicFile(file);
-    if(!(file.type||"").toLowerCase().startsWith("image/")&&!heic){toast("Escolha um arquivo de imagem.");return;}
+    if(!file.size){toast("Este arquivo está vazio. Escolha outra fotografia.");return;}
     const decoded=await decodePhotoFile(file,heic);
     cropImage=decoded.image;cropImageObjectUrl=decoded.objectUrl||null;
     cropTarget=target;cropZoom=1;cropOffset={x:0,y:0};
@@ -849,7 +849,7 @@ async function openCrop(file,target){
 }
 function heicErrorMessage(file){
   const type=(file.type||"").toLowerCase(),name=(file.name||"").toLowerCase();
-  if(type.includes("heic")||type.includes("heif")||/\\.(heic|heif)$/.test(name))return "Não foi possível converter esta foto HEIC. Conecte-se à internet e tente novamente.";
+  if(type.includes("heic")||type.includes("heif")||/\.(heic|heif)$/.test(name))return "Não foi possível converter esta foto HEIC. Conecte-se à internet e tente novamente.";
   return "Não foi possível decodificar esta imagem. Tente uma cópia em JPG ou PNG.";
 }
 function closeCrop(){$("cropModal").classList.remove("open");releaseCropImage();dragState=null;}
