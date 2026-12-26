@@ -36,7 +36,7 @@ Abra `http://localhost:8000` no navegador.
 4. Acesse a URL publicada em HTTPS.
 5. No celular, use **Adicionar à Tela de Início** (iOS/Safari) ou **Instalar app** (Android/Chrome), conforme o navegador.
 
-## Armazenamento e privacidade
+## Importação de fotografias\n\nO editor tenta abrir imagens comuns diretamente e converte arquivos HEIC/HEIF para JPEG no próprio navegador. O conversor HEIC é carregado do jsDelivr na primeira utilização; quando o navegador está offline e o conversor ainda não foi armazenado no cache, a conversão pode não estar disponível. As fotografias não são enviadas ao serviço de conversão.\n\n## Armazenamento e privacidade
 
 As fotos e os textos ficam no IndexedDB do navegador, neste dispositivo e neste perfil do navegador. Não existe conta, sincronização em nuvem ou envio automático das imagens. Limpar os dados do navegador pode apagar o livro, por isso o botão de backup deve ser usado periodicamente.
 
