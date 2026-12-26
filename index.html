@@ -696,7 +696,7 @@ const THEME_PAGES = [
   }
 ];
 
-const MONTHS =const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const MONTH_LINES = ["Começos também são memórias.","Repare nas pequenas mudanças.","O cotidiano está cheio de pistas.","Guarde um pouco do que floresce.","Colecione instantes de descoberta.","A vida acontece nos detalhes.","Dê espaço ao inesperado.","Olhe de novo para o que já conhece.","Nem toda lembrança faz barulho.","Encontre beleza no caminho.","Tudo pode virar história.","Feche o ano com delicadeza."];
 const TARGET_YEAR = 2027;
 // Calendário aplicável ao município do Rio de Janeiro e ao Estado do RJ.
@@ -1061,7 +1061,7 @@ async function makeBackup(){
 function dataUrlBlob(dataUrl){return fetch(dataUrl).then(r=>r.blob());}
 async function restoreBackup(file){
   try{
-    const payload=JSON.parse(await file.text());if(!["Um Click por Dia","Um Click por Dia"].includes(payload.app)||!Array.isArray(payload.days)||!Array.isArray(payload.freePages))throw new Error("Arquivo inválido");
+    const payload=JSON.parse(await file.text());if(!["Um Click por Dia","Um Recorte por Dia"].includes(payload.app)||!Array.isArray(payload.days)||!Array.isArray(payload.freePages))throw new Error("Arquivo inválido");
     if(!confirm("Restaurar este backup? Os registros com o mesmo dia serão substituídos."))return;
     for(const item of payload.days){if(item.image)item.image=await dataUrlBlob(item.image);await dbPut("days",item);}
     for(const item of payload.freePages){if(item.photos)item.photos=await Promise.all(item.photos.map(dataUrlBlob));await dbPut("freePages",item);}
