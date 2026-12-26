@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f0e6">
+  <meta name="description" content="Um livro de memórias com 365 desafios criativos. Ache, recorte e cole uma lembrança por dia.">
+  <title>Um Recorte por Dia</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --paper: #f7f3e9;
+      --paper-deep: #efe8d9;
+      --ink: #171717;
+      --muted: #74716b;
+      --blue: #1648b7;
+      --blue-soft: #7db6e5;
+      --orange: #ef633b;
+      --pink: #ef8db3;
+      --yellow: #f5d65b;
+      --green: #4b8060;
+      --line: rgba(32, 31, 28, .16);
+      --shadow: 0 12px 32px rgba(46, 37, 23, .10);
+      --radius: 18px;
+    }
+    .svg-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e9e5dd;
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+      min-height: 100vh;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { max-width: 1440px; margin: 0 auto; padding: 22px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 18px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:900; letter-spacing:-.04em; font-size:18px; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:var(--blue); color:white; font-size:21px; transform:rotate(-8deg); box-shadow:3px 3px 0 var(--orange); }
+    .top-actions { display:flex; gap:8px; align-items:center; }
+    .year-select, .icon-button, .ghost-button, .primary-button, .secondary-button {
+      border:1px solid var(--line); border-radius:999px; padding:10px 15px; background:rgba(255,255,255,.65); color:var(--ink); font-weight:800;
+    }
+    .year-select { padding:10px 30px 10px 14px; }
+    .icon-button { width:42px; height:42px; padding:0; display:grid; place-items:center; font-size:18px; }
+    .primary-button { background:var(--blue); color:#fff; border-color:var(--blue); box-shadow:0 4px 0 #0c3188; }
+    .primary-button:hover { transform:translateY(-1px); box-shadow:0 5px 0 #0c3188; }
+    .secondary-button { background:#fff; }
+    .ghost-button { background:transparent; }
+    .primary-button:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+    .screen { display:none; }
+    .screen.active { display:block; }
+
+    /* Capa */
+    .cover-stage { min-height:calc(100vh - 108px); display:grid; place-items:center; padding:22px 0 45px; }
+    .cover {
+      width:min(570px, 92vw); min-height:690px; position:relative; overflow:hidden;
+      background:var(--paper); border:1px solid #ddd5c7; border-radius:5px 13px 13px 5px;
+      box-shadow:18px 22px 45px rgba(28,23,17,.2), inset -7px 0 0 rgba(0,0,0,.035);
+      padding:36px 34px 30px; transform:rotate(-1deg);
+    }
+    .cover:before { content:""; position:absolute; inset:0; opacity:.5; pointer-events:none; background-image:radial-gradient(#c7bda8 .55px, transparent .55px); background-size:7px 7px; }
+    .cover-content { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .cover-brand { font-size:20px; font-weight:900; color:var(--blue); margin:5px 0 38px; letter-spacing:-.04em; }
+    .cover-brand span { color:var(--orange); text-decoration:line-through; }
+    .cover-kicker { background:var(--pink); padding:11px 17px; font-family:Georgia,serif; font-style:italic; font-weight:bold; transform:rotate(-7deg); box-shadow:3px 4px 0 rgba(0,0,0,.08); }
+    .cover-title { margin:30px 0 4px; text-transform:uppercase; line-height:.82; letter-spacing:-.075em; font-weight:1000; font-size:clamp(64px, 11vw, 106px); }
+    .cover-title .blue { display:block; color:var(--blue); font-size:1.02em; transform:rotate(-2deg); }
+    .cover-subtitle { margin-top:17px; font-size:14px; font-weight:900; letter-spacing:.13em; text-transform:uppercase; }
+    .cover-illustration { margin:26px 0 22px; width:100%; height:155px; display:flex; justify-content:space-around; align-items:end; color:var(--blue); }
+    .doodle-person { font-size:72px; filter:grayscale(1); }
+    .stamp-mini { width:96px; height:96px; border:0; position:relative; display:grid; place-items:center; transform:rotate(8deg); color:var(--blue); font-size:44px; background:#fff; filter:drop-shadow(0 3px 3px rgba(0,0,0,.16)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
+    .stamp-mini:after { content:""; position:absolute; inset:14%; border:1px dashed rgba(22,72,183,.35); pointer-events:none; }
+    .cover-note { background:var(--yellow); padding:9px 13px; font-weight:900; transform:rotate(4deg); margin-top:4px; }
+    .cover-footer { margin-top:auto; padding-top:26px; display:flex; flex-direction:column; gap:14px; width:100%; align-items:center; }
+    .cover-footer small { color:var(--muted); letter-spacing:.12em; font-weight:800; }
+    .cover-footer .primary-button { font-size:16px; padding:15px 26px; }
+    .shape { position:absolute; background:var(--blue-soft); border-radius:50% 0 50% 0; opacity:.7; }
+    .shape.s1 { width:88px; height:100px; left:-25px; top:115px; transform:rotate(-20deg); }
+    .shape.s2 { width:75px; height:60px; right:-18px; top:70px; transform:rotate(25deg); }
+    .shape.s3 { width:100px; height:70px; left:10px; bottom:20px; transform:rotate(12deg); }
+    .shape.s4 { width:70px; height:85px; right:5px; bottom:90px; transform:rotate(-15deg); }
+
+    /* Livro */
+    .book-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+    .book-tabs { display:flex; gap:7px; flex-wrap:wrap; }
+    .tab-button { border:1px solid var(--line); background:rgba(255,255,255,.55); padding:10px 14px; border-radius:999px; font-weight:900; color:#4d4a45; }
+    .tab-button.active { background:var(--ink); color:white; border-color:var(--ink); }
+    .progress-wrap { display:flex; align-items:center; gap:10px; min-width:200px; }
+    .progress-label { font-size:12px; font-weight:900; white-space:nowrap; color:var(--muted); }
+    .progress-track { height:9px; width:160px; background:#dcd5c8; border-radius:99px; overflow:hidden; }
+    .progress-fill { width:0; height:100%; background:var(--blue); border-radius:99px; transition:width .3s ease; }
+    .book-spread { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; background:var(--paper); border:1px solid #ded7c9; border-radius:12px; box-shadow:var(--shadow); overflow:hidden; position:relative; }
+    .book-spread:after { content:""; position:absolute; top:0; bottom:0; width:18px; left:calc(50% - 9px); background:linear-gradient(90deg,rgba(40,30,20,.035),rgba(255,255,255,.55),rgba(40,30,20,.045)); pointer-events:none; }
+    .page { min-height:690px; padding:28px clamp(18px,3vw,42px) 25px; position:relative; background-image:radial-gradient(rgba(180,165,140,.17) .5px, transparent .5px); background-size:8px 8px; }
+    .page.left { border-right:1px solid rgba(130,115,90,.10); }
+    .page.right { border-left:1px solid rgba(255,255,255,.8); }
+    .page-header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:20px; }
+    .page-eyebrow { font-size:11px; font-weight:1000; letter-spacing:.17em; color:var(--muted); text-transform:uppercase; }
+    .page-number { font-family:Georgia,serif; font-style:italic; color:#8c8578; }
+    .month-heading { font-size:26px; font-weight:1000; letter-spacing:-.06em; text-transform:uppercase; margin:0 0 4px; }
+    .month-sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
+    .month-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+    .weekday { color:#9a9387; font-size:10px; font-weight:900; text-align:center; padding:5px 0; }
+    .day-cell { border:1px solid rgba(30,30,30,.18); background:rgba(255,255,255,.64); aspect-ratio:1; min-width:0; padding:4px; position:relative; display:flex; align-items:center; justify-content:center; border-radius:3px; transition:.15s; }
+    .day-cell:hover { border-color:var(--blue); transform:translateY(-2px); }
+    .day-cell.selected { outline:2px solid var(--blue); outline-offset:1px; background:#e9f1ff; }
+    .day-cell.done { background:#fff; border-color:#9eaf9f; }
+    .day-cell .day-num { position:absolute; top:4px; left:5px; font-size:10px; font-weight:900; color:#756e63; }
+    .day-cell .done-dot { position:absolute; right:5px; top:5px; width:6px; height:6px; background:var(--green); border-radius:50%; }
+    .day-cell img { width:78%; height:70%; object-fit:contain; border:0; filter:drop-shadow(0 1px 3px rgba(0,0,0,.23)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
+    .day-cell.bonus { background:#fff6d2; }
+    .calendar-legend { display:flex; justify-content:space-between; gap:8px; margin-top:14px; color:var(--muted); font-size:11px; }
+    .month-nav { display:flex; gap:6px; }
+    .month-nav button { width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:white; }
+    .today-card { background:#fffdf8; border:1px solid #e3dacb; box-shadow:4px 5px 0 rgba(0,0,0,.045); padding:19px; position:relative; margin-bottom:15px; }
+    .today-card:before { content:""; position:absolute; width:75px; height:17px; background:rgba(238,177,114,.48); top:-8px; left:calc(50% - 37px); transform:rotate(-2deg); }
+    .day-stamp-label { display:inline-block; background:var(--yellow); padding:5px 9px; font-size:10px; font-weight:1000; letter-spacing:.13em; text-transform:uppercase; transform:rotate(-2deg); }
+    .challenge-title { font-size:clamp(25px,3vw,39px); line-height:.98; letter-spacing:-.055em; font-weight:1000; margin:13px 0 8px; }
+    .challenge-hint { color:var(--muted); font-size:13px; line-height:1.45; margin:0; }
+    .stamp-area { min-height:280px; display:grid; place-items:center; padding:17px 0; }
+    .stamp-placeholder { width:min(280px,84%); aspect-ratio:1; background:#fffdf8; border:0; position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#777064; padding:22px; filter:drop-shadow(0 8px 8px rgba(38,30,20,.18)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
+    .stamp-placeholder:after { content:""; position:absolute; inset:14%; border:1px dashed #d9d1c3; pointer-events:none; }
+    .stamp-placeholder .plus { font-size:38px; color:var(--blue); line-height:1; margin-bottom:8px; }
+    .stamp-image { width:min(280px,84%); aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 9px 8px rgba(38,30,20,.18)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
+    .stamp-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-top:12px; font-size:11px; color:var(--muted); }
+    .day-note { width:100%; resize:vertical; min-height:67px; border:1px solid #ded6c8; background:rgba(255,255,255,.7); padding:10px 12px; border-radius:9px; font-size:13px; outline:none; }
+    .day-note:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(22,72,183,.09); }
+    .entry-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:11px; }
+    .entry-actions .primary-button, .entry-actions .secondary-button { font-size:12px; padding:10px 13px; }
+    .date-controls { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:13px; }
+    .date-controls button { border:1px solid var(--line); background:#fff; border-radius:99px; padding:7px 11px; font-size:12px; font-weight:900; }
+    .date-controls .date-label { color:var(--muted); font-size:12px; font-weight:900; text-align:center; }
+    .page-footer { margin-top:20px; border-top:1px solid rgba(100,90,75,.17); padding-top:12px; display:flex; justify-content:space-between; color:#9a9387; font-family:Georgia,serif; font-style:italic; font-size:11px; }
+
+    /* Páginas especiais / livres */
+    .wide-page { background:var(--paper); border:1px solid #ded7c9; border-radius:12px; box-shadow:var(--shadow); padding:clamp(22px,4vw,48px); min-height:650px; }
+    .section-heading { font-size:clamp(34px,5vw,58px); letter-spacing:-.07em; line-height:.9; font-weight:1000; margin:0 0 12px; text-transform:uppercase; }
+    .section-heading .blue { color:var(--blue); }
+    .section-intro { color:var(--muted); max-width:650px; line-height:1.5; margin-bottom:28px; }
+    .special-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+    .special-card { min-height:190px; background:#fffdf8; border:1px solid #e4dccc; padding:18px; box-shadow:4px 5px 0 rgba(0,0,0,.04); position:relative; }
+    .special-card:nth-child(2n) { transform:rotate(1deg); background:#fff8e7; }
+    .special-card:nth-child(3n) { transform:rotate(-1deg); background:#f4f7ff; }
+    .special-num { display:inline-block; color:var(--blue); font-weight:1000; font-size:12px; margin-bottom:12px; }
+    .special-card h3 { margin:0 0 8px; font-size:20px; letter-spacing:-.04em; }
+    .special-card p { color:var(--muted); font-size:13px; line-height:1.45; margin:0; }
+    .free-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
+    .free-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
+    .free-card { background:#fffdf8; border:1px solid #e3dacb; padding:14px; box-shadow:4px 5px 0 rgba(0,0,0,.04); }
+    .free-card h3 { margin:4px 0 10px; font-size:17px; }
+    .free-photos { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; }
+    .free-photos img { width:100%; aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.15)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
+    .free-card textarea { margin-top:10px; width:100%; border:1px solid #e2daca; border-radius:8px; min-height:60px; padding:8px; resize:vertical; background:#fff; font-size:12px; }
+    .free-empty { text-align:center; border:1px dashed #cfc5b3; padding:50px 18px; color:var(--muted); }
+    .free-empty strong { display:block; font-size:22px; color:var(--ink); margin-bottom:8px; }
+
+    /* Modal de recorte */
+    .modal-backdrop { position:fixed; inset:0; background:rgba(24,22,20,.68); z-index:50; display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-backdrop.open { display:flex; }
+    .crop-modal { width:min(670px,100%); max-height:min(94vh,900px); overflow:auto; background:var(--paper); border-radius:17px; padding:22px; box-shadow:0 20px 70px rgba(0,0,0,.35); }
+    .modal-head { display:flex; justify-content:space-between; gap:12px; align-items:start; margin-bottom:15px; }
+    .modal-head h2 { margin:0; font-size:27px; letter-spacing:-.05em; }
+    .modal-head p { margin:4px 0 0; color:var(--muted); font-size:12px; }
+    .crop-stage { display:grid; place-items:center; background:#e7e0d3; border-radius:12px; padding:15px; background-image:radial-gradient(rgba(90,78,58,.10) .65px,transparent .65px); background-size:10px 10px; }
+    #cropCanvas { width:min(100%,430px); height:auto; touch-action:none; cursor:grab; filter:drop-shadow(0 8px 8px rgba(0,0,0,.17)); }
+    #cropCanvas.dragging { cursor:grabbing; }
+    .crop-controls { display:grid; grid-template-columns:1fr; gap:12px; margin:16px 0; }
+    .crop-controls label { display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:12px; color:#514d46; }
+    .crop-controls input { width:100%; accent-color:var(--blue); }
+    .crop-hint { color:var(--muted); font-size:11px; text-align:center; margin:0; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:16px; }
+    .toast { position:fixed; left:50%; bottom:20px; transform:translate(-50%,20px); opacity:0; pointer-events:none; background:#1d1d1d; color:#fff; padding:12px 17px; border-radius:99px; font-size:13px; font-weight:800; z-index:100; transition:.25s; box-shadow:0 8px 20px rgba(0,0,0,.2); }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .footer-note { text-align:center; color:#858075; font-size:11px; padding:22px 0 10px; }
+    .hidden { display:none !important; }
+
+    .toolbar-right { display:flex; align-items:center; gap:12px; }
+    .export-button { white-space:nowrap; font-size:12px; border-color:#cfc5b3; }
+    .book-spread { perspective:1800px; transform-style:preserve-3d; }
+    .page-turn-leaf {
+      position:absolute; z-index:12; top:0; right:0; bottom:0; width:50%;
+      transform-origin:left center; transform:rotateY(0deg); transform-style:preserve-3d;
+      visibility:hidden; pointer-events:none; background:var(--paper);
+    }
+    .page-turn-leaf:before, .page-turn-leaf:after {
+      content:""; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      backface-visibility:hidden; border:1px solid #e1d9cc;
+      background-color:#f8f4eb;
+      background-image:radial-gradient(rgba(180,165,140,.18) .5px, transparent .5px);
+      background-size:8px 8px; box-shadow:0 4px 16px rgba(36,27,17,.12);
+    }
+    .page-turn-leaf:before { content:"✂  UM RECORTE POR DIA"; color:var(--blue); font-size:clamp(11px,1.5vw,18px); font-weight:1000; letter-spacing:.12em; }
+    .page-turn-leaf:after { content:"2027  ✦"; transform:rotateY(180deg); color:var(--orange); font-family:Georgia,serif; font-size:28px; font-style:italic; }
+    .page-turn-leaf span, .page-turn-leaf b { display:none; }
+    .book-spread.turning-forward .page-turn-leaf { visibility:visible; animation:pageFlipForward .72s cubic-bezier(.55,.08,.25,1) forwards; }
+    .book-spread.turning-back .page-turn-leaf { visibility:visible; animation:pageFlipBack .72s cubic-bezier(.55,.08,.25,1) forwards; }
+    @keyframes pageFlipForward { 0% { transform:rotateY(0deg); box-shadow:0 0 0 rgba(0,0,0,0); } 45% { box-shadow:-18px 8px 28px rgba(0,0,0,.18); } 100% { transform:rotateY(-180deg); box-shadow:0 0 0 rgba(0,0,0,0); } }
+    @keyframes pageFlipBack { 0% { transform:rotateY(180deg); box-shadow:0 0 0 rgba(0,0,0,0); } 55% { box-shadow:18px 8px 28px rgba(0,0,0,.18); } 100% { transform:rotateY(0deg); box-shadow:0 0 0 rgba(0,0,0,0); } }
+    .cover.opening { animation:coverOpening .58s ease-in forwards; transform-origin:left center; }
+    @keyframes coverOpening { to { opacity:.2; transform:perspective(1200px) rotateY(-78deg) scale(.94); } }
+    .day-cell.holiday { background:#fff4e5; border-color:#e9a45e; }
+    .day-cell.facultative { background:#edf3ff; border-color:#9db8e4; }
+    .day-cell .holiday-dot { position:absolute; left:5px; bottom:4px; width:6px; height:6px; border-radius:50%; background:#e58a33; }
+    .day-cell .holiday-dot.facultative { background:#477ac7; }
+    .legend-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; vertical-align:1px; }
+    .done-legend { background:var(--green); }
+    .holiday-legend { background:#e58a33; }
+    .facultative-legend { background:#477ac7; }
+    .calendar-location { margin-top:7px; color:#999184; font-size:10px; text-align:right; }
+    .holiday-banner { margin:10px 0 0; padding:7px 9px; border-radius:7px; background:#fff1dc; color:#93531b; font-size:11px; line-height:1.35; font-weight:900; }
+    .holiday-banner.facultative { background:#eaf1ff; color:#315c9e; }
+    .date-controls button:disabled { opacity:.28; cursor:not-allowed; }
+    @media (prefers-reduced-motion:reduce) {
+      *, *:before, *:after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+
+    @media (max-width:900px) {
+      .book-spread { grid-template-columns:1fr; }
+      .book-spread:after { display:none; }
+      .page-turn-leaf { width:100%; }
+      .page { min-height:auto; padding:24px 22px; }
+      .page.left { border-right:0; border-bottom:1px solid rgba(130,115,90,.15); }
+      .special-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:560px) {
+      .app-shell { padding:12px; }
+      .topbar { align-items:flex-start; }
+      .brand { font-size:15px; }
+      .top-actions { gap:5px; }
+      .year-select { padding:9px 8px; max-width:90px; }
+      .icon-button { width:38px; height:38px; }
+      .cover { min-height:610px; padding:26px 22px; }
+      .cover-brand { margin-bottom:28px; }
+      .cover-title { font-size:69px; }
+      .cover-illustration { height:130px; }
+      .book-toolbar { align-items:flex-start; }
+      .toolbar-right { width:100%; flex-wrap:wrap; }
+      .progress-wrap { width:100%; }
+      .progress-track { flex:1; }
+      .export-button { width:100%; }
+      .month-heading { font-size:23px; }
+      .day-cell { padding:2px; }
+      .day-cell .day-num { font-size:8px; top:3px; left:3px; }
+      .day-cell img { width:80%; height:60%; }
+      .special-grid { grid-template-columns:1fr; }
+      .wide-page { padding:22px 17px; }
+      .crop-modal { padding:16px; }
+      .modal-head h2 { font-size:23px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><clipPath id="postageClipPath" clipPathUnits="objectBoundingBox"><path d="M 0 0 L 0.0200 0 A 0.0400 0.0400 0 0 0 0.1000 0 L 0.1300 0 A 0.0400 0.0400 0 0 0 0.2100 0 L 0.2400 0 A 0.0400 0.0400 0 0 0 0.3200 0 L 0.3500 0 A 0.0400 0.0400 0 0 0 0.4300 0 L 0.4600 0 A 0.0400 0.0400 0 0 0 0.5400 0 L 0.5700 0 A 0.0400 0.0400 0 0 0 0.6500 0 L 0.6800 0 A 0.0400 0.0400 0 0 0 0.7600 0 L 0.7900 0 A 0.0400 0.0400 0 0 0 0.8700 0 L 0.9000 0 A 0.0400 0.0400 0 0 0 0.9800 0 L 1 0 L 1 0.0200 A 0.0400 0.0400 0 0 0 1 0.1000 L 1 0.1300 A 0.0400 0.0400 0 0 0 1 0.2100 L 1 0.2400 A 0.0400 0.0400 0 0 0 1 0.3200 L 1 0.3500 A 0.0400 0.0400 0 0 0 1 0.4300 L 1 0.4600 A 0.0400 0.0400 0 0 0 1 0.5400 L 1 0.5700 A 0.0400 0.0400 0 0 0 1 0.6500 L 1 0.6800 A 0.0400 0.0400 0 0 0 1 0.7600 L 1 0.7900 A 0.0400 0.0400 0 0 0 1 0.8700 L 1 0.9000 A 0.0400 0.0400 0 0 0 1 0.9800 L 1 1 L 0.9800 1 A 0.0400 0.0400 0 0 0 0.9000 1 L 0.8700 1 A 0.0400 0.0400 0 0 0 0.7900 1 L 0.7600 1 A 0.0400 0.0400 0 0 0 0.6800 1 L 0.6500 1 A 0.0400 0.0400 0 0 0 0.5700 1 L 0.5400 1 A 0.0400 0.0400 0 0 0 0.4600 1 L 0.4300 1 A 0.0400 0.0400 0 0 0 0.3500 1 L 0.3200 1 A 0.0400 0.0400 0 0 0 0.2400 1 L 0.2100 1 A 0.0400 0.0400 0 0 0 0.1300 1 L 0.1000 1 A 0.0400 0.0400 0 0 0 0.0200 1 L 0 1 L 0 0.9800 A 0.0400 0.0400 0 0 0 0 0.9000 L 0 0.8700 A 0.0400 0.0400 0 0 0 0 0.7900 L 0 0.7600 A 0.0400 0.0400 0 0 0 0 0.6800 L 0 0.6500 A 0.0400 0.0400 0 0 0 0 0.5700 L 0 0.5400 A 0.0400 0.0400 0 0 0 0 0.4600 L 0 0.4300 A 0.0400 0.0400 0 0 0 0 0.3500 L 0 0.3200 A 0.0400 0.0400 0 0 0 0 0.2400 L 0 0.2100 A 0.0400 0.0400 0 0 0 0 0.1300 L 0 0.1000 A 0.0400 0.0400 0 0 0 0 0.0200 Z"/></clipPath></defs></svg>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">✂</div><span>UM RECORTE POR DIA</span></div>
+      <div class="top-actions">
+        <select id="yearSelect" class="year-select" aria-label="Ano do livro"></select>
+        <button class="icon-button" id="backupBtn" title="Fazer backup" aria-label="Fazer backup">↧</button>
+        <button class="icon-button" id="restoreBtn" title="Restaurar backup" aria-label="Restaurar backup">↥</button>
+        <input id="restoreInput" type="file" accept="application/json" class="hidden">
+      </div>
+    </header>
+
+    <main>
+      <section id="coverScreen" class="screen active">
+        <div class="cover-stage">
+          <div class="cover">
+            <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span><span class="shape s4"></span>
+            <div class="cover-content">
+              <div class="cover-brand">OC <span>OneClick</span> CUTOUT</div>
+              <div class="cover-kicker">365 DIAS</div>
+              <h1 class="cover-title">UM <span class="blue">RECORTE</span> POR DIA</h1>
+              <div class="cover-subtitle">CRIATIVIDADE TODOS OS DIAS</div>
+              <div class="cover-illustration">
+                <span class="doodle-person">♟</span>
+                <div class="stamp-mini">☺</div>
+                <span class="doodle-person">✎</span>
+              </div>
+              <div class="cover-note">TRANSFORME PEQUENOS INSTANTES EM MEMÓRIAS ★</div>
+              <div class="cover-footer">
+                <small>ACHE • RECORTE • COLE</small>
+                <button class="primary-button" id="openBookBtn">ABRIR MEU LIVRO →</button>
+                <small>UM ANO INTEIRO DE HISTÓRIAS</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="bookScreen" class="screen">
+        <div class="book-toolbar">
+          <nav class="book-tabs" aria-label="Seções do livro">
+            <button class="tab-button active" data-view="book">Meu livro</button>
+            <button class="tab-button" data-view="special">Desafios especiais</button>
+            <button class="tab-button" data-view="free">Páginas livres</button>
+          </nav>
+          <div class="toolbar-right">
+            <div class="progress-wrap">
+              <span class="progress-label" id="progressText">0 de 365 recortes</span>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+              <strong id="progressPercent">0%</strong>
+            </div>
+            <button class="secondary-button export-button" id="exportPdfBtn" title="Exportar o álbum completo em PDF">⇩ EXPORTAR PDF</button>
+          </div>
+        </div>
+
+        <div id="bookView" class="book-spread">
+          <section class="page left">
+            <div class="page-header"><span class="page-eyebrow">Seu ano em pequenos recortes</span><span class="page-number">01</span></div>
+            <div class="date-controls">
+              <button id="prevMonthBtn" aria-label="Mês anterior">←</button>
+              <span class="date-label" id="monthLabel">JANEIRO</span>
+              <button id="nextMonthBtn" aria-label="Próximo mês">→</button>
+            </div>
+            <h2 class="month-heading" id="monthHeading">JANEIRO</h2>
+            <p class="month-sub" id="monthSub">Um mês de novas histórias.</p>
+            <div class="month-grid" id="monthGrid"></div>
+            <div class="calendar-legend">
+              <span><i class="legend-dot done-legend"></i>Com recorte</span>
+              <span><i class="legend-dot holiday-legend"></i>Feriado</span>
+              <span><i class="legend-dot facultative-legend"></i>Ponto facultativo</span>
+            </div>
+            <div class="calendar-location">Calendário: Brasil + Rio de Janeiro/RJ</div>
+            <div class="page-footer"><span>Um dia de cada vez</span><span id="leftPageYear">2027</span></div>
+          </section>
+          <section class="page right">
+            <div class="page-header"><span class="page-eyebrow">O desafio de hoje</span><span class="page-number" id="rightPageNumber">02</span></div>
+            <div class="date-controls">
+              <button id="prevDayBtn">← Dia anterior</button>
+              <span class="date-label" id="selectedDateLabel">1 DE JANEIRO</span>
+              <button id="nextDayBtn">Próximo dia →</button>
+            </div>
+            <div class="today-card">
+              <span class="day-stamp-label" id="dayLabel">DIA 1 / 365</span>
+              <h2 class="challenge-title" id="challengeText">Algo quadrado</h2>
+              <p class="challenge-hint" id="challengeHint">Encontre uma imagem que represente o desafio. Pode ser uma foto do celular ou uma imagem feita hoje.</p>
+              <p class="holiday-banner hidden" id="dateHoliday"></p>
+            </div>
+            <div class="stamp-area" id="stampArea">
+              <div class="stamp-placeholder" id="stampPlaceholder"><span class="plus">＋</span><strong>Seu recorte começa aqui</strong><span style="font-size:12px;margin-top:7px">Escolha uma foto, ajuste o enquadramento e cole no dia.</span></div>
+              <img id="stampImage" class="stamp-image hidden" alt="Recorte colado no dia">
+            </div>
+            <div class="stamp-meta"><span id="photoMeta">Ainda sem recorte</span><span>✦ formato selo postal</span></div>
+            <textarea id="dayNote" class="day-note" placeholder="Escreva uma legenda ou conte por que essa imagem importa..."></textarea>
+            <div class="entry-actions">
+              <button class="primary-button" id="addPhotoBtn">✂ ADICIONAR RECORTE</button>
+              <button class="secondary-button" id="removePhotoBtn">Retirar imagem</button>
+            </div>
+            <div class="page-footer"><span>O que ia para o lixo vira memória</span><span id="rightPageYear">2027</span></div>
+          </section>
+          <div class="page-turn-leaf" id="pageTurnLeaf" aria-hidden="true"><span>UM RECORTE POR DIA</span><b>2027</b></div>
+        </div>
+
+        <section id="specialView" class="wide-page hidden">
+          <div class="page-header"><span class="page-eyebrow">Saia do roteiro por um instante</span><span class="page-number">✦</span></div>
+          <h2 class="section-heading">DESAFIOS <span class="blue">ESPECIAIS</span></h2>
+          <p class="section-intro">Algumas lembranças merecem mais espaço. Estes desafios são convites para olhar o cotidiano de outro jeito. Faça no dia indicado ou quando sentir vontade.</p>
+          <div class="special-grid" id="specialGrid"></div>
+        </section>
+
+        <section id="freeView" class="wide-page hidden">
+          <div class="page-header"><span class="page-eyebrow">Sem regras, sem limite</span><span class="page-number">✎</span></div>
+          <h2 class="section-heading">PÁGINAS <span class="blue">LIVRES</span></h2>
+          <p class="section-intro">Uma viagem, uma festa, um fim de semana, uma coleção de detalhes. Crie páginas extras e cole quantas imagens quiser.</p>
+          <div class="free-toolbar"><button class="primary-button" id="newFreePageBtn">＋ NOVA PÁGINA LIVRE</button></div>
+          <div id="freeGrid" class="free-grid"></div>
+        </section>
+      </section>
+    </main>
+    <div class="footer-note">Suas memórias ficam neste dispositivo. Faça backups para não perdê-las.</div>
+  </div>
+
+  <div class="modal-backdrop" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+    <div class="crop-modal">
+      <div class="modal-head">
+        <div><h2 id="cropTitle">Fure, recorte e cole</h2><p>Arraste a imagem para ajustar. A foto fica na janela central; as meias-luas recortam o papel ao redor, como em um selo postal.</p></div>
+        <button class="icon-button" id="closeCropBtn" aria-label="Fechar">×</button>
+      </div>
+      <div class="crop-stage"><canvas id="cropCanvas" width="620" height="620"></canvas></div>
+      <div class="crop-controls">
+        <label for="zoomRange"><span>Zoom</span><span id="zoomValue">1,0×</span></label>
+        <input type="range" id="zoomRange" min="1" max="3" step="0.01" value="1">
+      </div>
+      <p class="crop-hint">Dica: no celular, use dois dedos para escolher a área? Nesta versão, arraste com um dedo e ajuste o zoom pela barra.</p>
+      <div class="modal-actions"><button class="secondary-button" id="cancelCropBtn">Cancelar</button><button class="primary-button" id="saveCropBtn">COLAR NO LIVRO ✓</button></div>
+    </div>
+  </div>
+  <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden">
+  <input id="freePhotoInput" type="file" accept="image/*" multiple class="hidden">
+  <div class="toast" id="toast"></div>
+
+<script>
+const CHALLENGES = [
+  "Algo quadrado", "Algo laranja", "Algo amarelo", "Algo retangular", "Uma logo", "Algo novo",
+  "Algo que você coleciona", "Algo em tom pastel", "Você escolhe", "Algo com textura", "Algo metafórico", "Uma estampa colorida",
+  "Algo velho", "Algo marrom", "Um presente", "Algo azul", "Uma letra", "Sua cor favorita",
+  "Algo estampado", "Algo bege", "Algo dourado", "Algo estressante", "Algo prateado", "Algo relacionado à natureza",
+  "Uma sombra que chamou sua atenção", "Um detalhe que quase ninguém percebe", "Algo que tem história", "Uma janela ou porta", "Uma coisa pequena que faz diferença", "Uma combinação de cores inesperada",
+  "Algo que te faz sorrir", "Um objeto fora do lugar", "Uma lembrança da infância", "Algo que começa com a letra do seu nome", "Um reflexo", "Uma forma geométrica na rua",
+  "Algo que você usa todos os dias", "Um cantinho favorito", "Uma coisa feita à mão", "Algo transparente", "Uma paisagem vista de perto", "Algo que parece uma obra de arte",
+  "Um encontro inesperado", "Uma comida bonita", "Algo que representa sua rotina", "Uma coisa que você quer aprender", "Um contraste", "Algo que transmite calma",
+  "Uma placa ou sinal curioso", "Um número importante", "Uma textura da natureza", "Algo que você gostaria de guardar para sempre", "Um lugar que te acolhe", "Algo que conte uma história sem palavras",
+  "Uma cena em movimento", "Um objeto antigo", "Algo que você nunca tinha reparado", "Uma cor que domina o seu dia", "Algo redondo", "Um momento de silêncio",
+  "Uma coisa que te inspira", "Um detalhe arquitetônico", "Algo que veio de longe", "Uma lembrança de alguém querido", "Um caminho", "Algo que parece maior do que é",
+  "Uma coisa que você quase jogou fora", "Uma imagem com linhas", "Um céu diferente", "Algo que você gostaria de presentear", "Uma cena cotidiana", "Uma surpresa do dia",
+  "Algo que tem cheiro de memória", "Uma peça de roupa especial", "Um objeto com marcas do tempo", "Algo que você encontrou por acaso", "Uma vista de cima", "Um lugar de passagem",
+  "Uma coisa que está crescendo", "Um detalhe em vermelho", "Algo que combina com hoje", "Uma lembrança de viagem", "Um objeto que te acompanha", "Uma coisa que tem a sua cara",
+  "Uma composição feita sem querer", "Algo que representa coragem", "Um momento de pausa", "Um detalhe em preto e branco", "Algo que parece uma miniatura", "Uma forma que se repete",
+  "Algo que você gostaria de entender melhor", "Uma cena pela janela", "Uma coisa que te dá energia", "Um objeto esquecido", "Uma imagem com movimento", "Algo que representa mudança",
+  "Uma combinação improvável", "Algo que você vê de outro jeito hoje", "Uma coisa que merece um brinde", "Um detalhe em verde", "Uma memória feliz", "Algo que te surpreendeu nesta semana",
+  "Um lugar onde você gostaria de voltar", "Uma coisa que representa amizade", "Uma imagem com profundidade", "Um objeto que atravessou gerações", "Algo macio", "Um detalhe em roxo",
+  "Algo que parece ter personalidade", "Um instante de beleza simples", "Uma coisa que te desafia", "Um objeto que resolve um problema", "Uma imagem com simetria", "Algo que representa liberdade",
+  "Uma lembrança de um dia comum", "Um detalhe em madeira", "Algo que você fez com as próprias mãos", "Uma coisa que te dá saudade", "Uma imagem com padrões", "Um pequeno luxo cotidiano",
+  "Algo que represente seu bairro", "Uma coisa que veio da natureza", "Uma cena de começo", "Uma cena de despedida", "Algo que você gostaria de contar", "Uma imagem que parece música",
+  "Uma coisa que te faz sentir em casa", "Um objeto com uma história engraçada", "Algo que você aprendeu recentemente", "Uma paisagem urbana", "Um detalhe em branco", "Uma memória de infância que voltou",
+  "Algo que representa paciência", "Uma coisa que te dá esperança", "Uma imagem com círculos", "Um lugar cheio de histórias", "Algo que você quer deixar para trás", "Uma coisa que merece ser celebrada",
+  "Um detalhe em amarelo", "Algo que parece antigo, mas não é", "Uma imagem com luz e sombra", "Uma coisa que te acompanha no trabalho", "Uma cena de afeto", "Algo que você vê todos os dias e ama",
+  "Uma coisa que te faz pensar", "Um detalhe em pedra", "Uma imagem que represente equilíbrio", "Algo que saiu diferente do planejado", "Uma pequena conquista", "Uma coisa que você quer repetir",
+  "Um objeto que guarda um segredo", "Uma imagem com linhas curvas", "Algo que representa sua cidade", "Uma cena de encontro", "Uma coisa que te conecta ao passado", "Uma imagem que represente futuro",
+  "Algo que você gostaria de desenhar", "Um detalhe em metal", "Uma coisa que você achou bonita hoje", "Uma imagem com perspectiva", "Um objeto que ganhou novo uso", "Algo que represente cuidado",
+  "Uma lembrança de um domingo", "Uma coisa que te faz rir", "Um detalhe em azul", "Algo que parece uma mensagem", "Uma cena de movimento lento", "Uma coisa que você quer agradecer",
+  "Um objeto que mudou de lugar", "Uma imagem com três cores", "Algo que represente descoberta", "Uma coisa que você não quer esquecer", "Um detalhe em tecido", "Um lugar que te surpreendeu",
+  "Algo que representa recomeço", "Uma coisa que te dá orgulho", "Uma cena de luz natural", "Um objeto que merece uma foto", "Algo que você gostaria de colecionar", "Uma imagem de perto",
+  "Uma coisa que parece simples, mas não é", "Um detalhe em laranja", "Uma lembrança de alguém especial", "Um lugar onde você respira melhor", "Algo que represente seu jeito de ser", "Uma coisa que você quer preservar",
+  "Uma imagem com diagonais", "Um objeto que conta o seu presente", "Uma cena que você gostaria de congelar", "Algo que representa gentileza", "Uma coisa que te faz desacelerar", "Um detalhe em bege",
+  "Uma imagem com repetição", "Um objeto que você herdou", "Uma coisa que te lembra uma viagem", "Um lugar onde algo aconteceu", "Uma imagem que tenha textura visual", "Algo que representa transformação",
+  "Uma coisa que você descobriu perto de casa", "Uma cena com pessoas ao fundo", "Um detalhe em dourado", "Algo que você quer experimentar", "Uma lembrança que cabe na palma da mão", "Uma coisa que te faz bem",
+  "Um objeto que já teve outra função", "Uma imagem com contraste forte", "Algo que represente curiosidade", "Uma coisa que parece uma pintura", "Um lugar que merece mais atenção", "Uma imagem feita sem planejamento",
+  "Algo que represente seu momento atual", "Uma coisa que você quer levar para o próximo ano", "Um detalhe em prata", "Uma cena de cotidiano", "Uma imagem que te dê paz", "Algo que você ainda não sabe nomear",
+  "Uma coisa que te lembra sua família", "Uma imagem de algo em construção", "Um objeto que você usa há anos", "Um detalhe colorido na rua", "Algo que represente movimento", "Uma lembrança de uma conversa",
+  "Uma imagem que pareça um cartão-postal", "Uma coisa que você quer compartilhar", "Um detalhe em vermelho e azul", "Algo que te faz sentir pequeno diante do mundo", "Uma cena de natureza na cidade", "Um instante que passou rápido",
+  "Uma coisa que você gostaria de mostrar a alguém", "Uma imagem com formas orgânicas", "Algo que represente confiança", "Um objeto que você consertou", "Um lugar que mudou com o tempo", "Uma coisa que tem valor afetivo",
+  "Uma imagem que represente seu ritmo", "Um detalhe em madeira e metal", "Algo que você gostaria de guardar numa caixa", "Uma cena de luz no fim do dia", "Uma coisa que te lembra quem você é", "Um detalhe que merece protagonismo",
+  "Uma imagem de um momento simples", "Algo que represente persistência", "Uma coisa que você não esperava encontrar", "Um lugar onde você se sente livre", "Um objeto que te faz companhia", "Uma imagem que conte o dia de hoje",
+  "Uma coisa que você quer lembrar daqui a dez anos", "Um detalhe que parece obra de arte", "Algo que represente gratidão", "Uma imagem feita de acaso", "Uma lembrança de uma conquista", "Um pequeno fragmento do seu mundo",
+  "Algo que represente alegria", "Uma coisa que te faz ter esperança", "Uma imagem que tenha movimento e cor", "Um objeto que você nunca fotografou", "Uma memória que merece um lugar no livro", "O seu recorte favorito do mês",
+  "Uma cena que represente o seu ano", "Uma coisa que você aprendeu sobre si", "Um detalhe que resume este dia", "Uma imagem que você quase deixou passar", "Uma lembrança que merece ser revisitada", "Algo que represente gratidão pelo caminho",
+  "Algo que representa o seu jeito de observar o mundo",
+  "Uma imagem que te faça lembrar de uma conversa boa",
+  "Um detalhe que só aparece quando você chega perto",
+  "Uma coisa que você gostaria de fotografar melhor",
+  "Um lugar que guarda uma surpresa",
+  "Uma lembrança que veio à tona hoje",
+  "Um objeto que merece uma segunda chance",
+  "Uma imagem que represente a palavra 'leveza'",
+  "Algo que mudou de aparência com a luz",
+  "Uma coisa que você faz sem perceber",
+  "Uma imagem que represente um novo capítulo",
+  "Um detalhe que tem a cor do seu humor",
+  "Uma coisa que te lembra uma pessoa querida",
+  "Um momento em que você se sentiu presente",
+  "Uma imagem que represente a palavra 'casa'",
+  "Um objeto que você gostaria de preservar",
+  "Algo que parece ter sido colocado ali de propósito",
+  "Uma coisa bonita que você encontrou no caminho",
+  "Um detalhe que revela a passagem do tempo",
+  "Uma imagem que represente uma escolha",
+  "Um momento em que algo deu certo",
+  "Uma cena que tenha algo fora do comum",
+  "Um objeto que você gostaria de levar numa viagem",
+  "Uma imagem que represente a palavra 'calma'",
+  "Uma coisa que você aprendeu observando alguém",
+  "Um detalhe que mistura duas texturas",
+  "Uma lembrança de uma manhã especial",
+  "Uma imagem que represente a palavra 'encontro'",
+  "Um objeto que tenha sido importante em outra fase da vida",
+  "Uma coisa que você gostaria de fazer mais vezes",
+  "Um lugar que você costuma atravessar sem parar",
+  "Uma imagem que represente a palavra 'possibilidade'",
+  "Um detalhe que parece desenhado",
+  "Uma coisa que você encontrou numa gaveta",
+  "Uma lembrança que merece uma legenda",
+  "Um momento em que você mudou de ideia",
+  "Uma imagem que represente a palavra 'pertencimento'",
+  "Uma coisa que você gostaria de ensinar a alguém",
+  "Um detalhe que você nunca tinha fotografado",
+  "Uma cena que tenha uma moldura natural",
+  "Um objeto que simbolize uma fase da sua vida",
+  "Uma imagem que represente a palavra 'movimento'",
+  "Uma coisa que você espera com ansiedade boa",
+  "Um detalhe que mostre cuidado",
+  "Uma lembrança que tenha sabor de infância",
+  "Uma imagem que represente a palavra 'coragem'",
+  "Uma coisa que está no seu caminho há muito tempo",
+  "Um lugar que te faz esquecer da hora",
+  "Um detalhe que parece uma pequena escultura",
+  "Uma imagem que represente a palavra 'descanso'",
+  "Um objeto que você usa de um jeito diferente do esperado",
+  "Uma coisa que tem valor além do preço",
+  "Um momento que merecia ter durado mais",
+  "Uma imagem que represente a palavra 'amizade'",
+  "Um detalhe que revela o trabalho de alguém",
+  "Uma coisa que te lembra uma decisão importante",
+  "Um lugar que você gostaria de conhecer melhor",
+  "Uma imagem que represente a palavra 'mudança'",
+  "Um objeto que você gostaria de deixar como lembrança",
+  "Uma cena que tenha uma boa combinação de cores",
+  "Um detalhe que conte algo sobre o clima de hoje",
+  "Uma imagem que represente a palavra 'conquista'",
+  "Uma coisa que te lembra um conselho recebido",
+  "Um lugar que parece diferente em outro horário",
+  "Um detalhe que tenha sido criado pelo acaso",
+  "Uma imagem que represente a palavra 'tempo'",
+  "Um objeto que mereça um close",
+  "Uma coisa que você gostaria de experimentar pela primeira vez",
+  "Uma lembrança de um dia em que você riu muito",
+  "Uma imagem que represente a palavra 'cuidado'",
+  "Um detalhe que tenha uma imperfeição bonita",
+  "Uma coisa que você guarda sem saber exatamente por quê",
+  "Um lugar que parece cenário de filme",
+  "Uma imagem que represente a palavra 'descoberta'",
+  "Um objeto que tem uma marca ou cicatriz",
+  "Uma coisa que torna seu dia mais fácil",
+  "Um detalhe que faça você olhar duas vezes",
+  "Uma imagem que represente a palavra 'saudade'",
+  "Um momento em que você percebeu algo novo",
+  "Uma coisa que você gostaria de agradecer a alguém",
+  "Um lugar que tem uma vista inesperada",
+  "Uma imagem que represente a palavra 'energia'",
+  "Um objeto que passou de mão em mão",
+  "Uma cena que tenha um toque de humor",
+  "Um detalhe que mostre que alguém esteve ali",
+  "Uma imagem que represente a palavra 'esperança'",
+  "Uma coisa que você gostaria de fazer diferente amanhã",
+  "Um lugar onde você teve uma boa notícia",
+  "Um objeto que faz parte de um ritual seu",
+  "Uma imagem que represente a palavra 'memória'",
+  "Uma coisa que te conecta com a natureza",
+  "Um detalhe que pareça uma assinatura",
+  "Uma lembrança que você gostaria de reviver",
+  "Uma imagem que represente a palavra 'futuro'",
+  "Um objeto que você comprou e continua usando",
+  "Um momento em que você se sentiu acolhido",
+  "Uma coisa que você gostaria de mostrar ao seu eu do passado",
+  "Um detalhe que resume uma pessoa importante",
+  "Uma imagem que represente a palavra 'celebração'",
+  "Uma lembrança que você ainda não contou a ninguém",
+  "Um fragmento do dia que merece ficar para sempre"
+];
+
+const SPECIALS = [
+  ["01", "O dia em três imagens", "Escolha três fotos do mesmo dia: uma visão geral, um detalhe e uma surpresa."],
+  ["02", "Antes e depois", "Fotografe algo que mudou. Pode ser um lugar, um hábito, uma planta ou você mesmo."],
+  ["03", "Meu pequeno museu", "Reúna cinco objetos comuns que contam alguma coisa sobre sua vida."],
+  ["04", "Uma cor, muitas histórias", "Passe um dia procurando uma única cor e monte uma página com seus achados."],
+  ["05", "Cartão-postal de casa", "Crie um cartão-postal do lugar onde você mora, como se fosse um turista."],
+  ["06", "O que não aparece", "Registre os bastidores de um dia: a preparação, a espera, a bagunça ou o intervalo."],
+  ["07", "Carta para o futuro", "Cole uma imagem e escreva uma mensagem para você ler daqui a um ano."],
+  ["08", "A beleza do quase nada", "Faça uma página só com detalhes pequenos que normalmente passam despercebidos."],
+  ["09", "Minha trilha sonora", "Escolha três imagens que representem começo, meio e fim de uma música importante."],
+  ["10", "Um dia sem pose", "Monte uma página com registros espontâneos, sem preparar a cena."],
+  ["11", "O mapa afetivo", "Cole imagens de três lugares que tenham significado para você e conte o motivo."],
+  ["12", "A retrospectiva", "Escolha doze recortes, um para cada mês, e monte seu resumo do ano."]
+];
+
+const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const MONTH_LINES = ["Começos também são memórias.","Repare nas pequenas mudanças.","O cotidiano está cheio de pistas.","Guarde um pouco do que floresce.","Colecione instantes de descoberta.","A vida acontece nos detalhes.","Dê espaço ao inesperado.","Olhe de novo para o que já conhece.","Nem toda lembrança faz barulho.","Encontre beleza no caminho.","Tudo pode virar história.","Feche o ano com delicadeza."];
+const TARGET_YEAR = 2027;
+// Calendário aplicável ao município do Rio de Janeiro e ao Estado do RJ.
+// Pontos facultativos aparecem separados dos feriados e podem depender de decreto anual.
+const HOLIDAYS = {
+  "2027-01-01": { name:"Confraternização Universal", scope:"Feriado nacional", kind:"holiday" },
+  "2027-01-20": { name:"Dia de São Sebastião", scope:"Feriado municipal (Rio de Janeiro)", kind:"holiday" },
+  "2027-02-08": { name:"Segunda-feira de Carnaval", scope:"Ponto facultativo (decreto anual a publicar)", kind:"facultative" },
+  "2027-02-09": { name:"Terça-feira de Carnaval", scope:"Feriado estadual (RJ)", kind:"holiday" },
+  "2027-02-10": { name:"Quarta-feira de Cinzas", scope:"Ponto facultativo até 14h (decreto anual a publicar)", kind:"facultative" },
+  "2027-03-26": { name:"Paixão de Cristo", scope:"Feriado religioso municipal (Rio de Janeiro)", kind:"holiday" },
+  "2027-04-21": { name:"Tiradentes", scope:"Feriado nacional", kind:"holiday" },
+  "2027-04-23": { name:"Dia de São Jorge", scope:"Feriado estadual (RJ)", kind:"holiday" },
+  "2027-05-01": { name:"Dia Mundial do Trabalho", scope:"Feriado nacional", kind:"holiday" },
+  "2027-05-27": { name:"Corpus Christi", scope:"Feriado estadual e municipal (RJ)", kind:"holiday" },
+  "2027-09-07": { name:"Independência do Brasil", scope:"Feriado nacional", kind:"holiday" },
+  "2027-10-12": { name:"Nossa Senhora Aparecida", scope:"Feriado nacional", kind:"holiday" },
+  "2027-10-28": { name:"Dia do Servidor Público", scope:"Ponto facultativo (decreto anual a publicar)", kind:"facultative" },
+  "2027-11-02": { name:"Finados", scope:"Feriado nacional", kind:"holiday" },
+  "2027-11-15": { name:"Proclamação da República", scope:"Feriado nacional", kind:"holiday" },
+  "2027-11-20": { name:"Dia Nacional de Zumbi e da Consciência Negra", scope:"Feriado nacional", kind:"holiday" },
+  "2027-12-24": { name:"Véspera de Natal", scope:"Ponto facultativo (decreto anual a publicar)", kind:"facultative" },
+  "2027-12-25": { name:"Natal", scope:"Feriado nacional", kind:"holiday" },
+  "2027-12-31": { name:"Véspera de Ano-Novo", scope:"Ponto facultativo (decreto anual a publicar)", kind:"facultative" }
+};
+const DB_NAME = "um-recorte-por-dia-db";
+const DB_VERSION = 1;
+let db;
+function initialBookDate(){
+  const now=new Date();
+  if(now.getFullYear()<TARGET_YEAR)return new Date(TARGET_YEAR,0,1,12);
+  if(now.getFullYear()>TARGET_YEAR)return new Date(TARGET_YEAR,11,31,12);
+  return new Date(TARGET_YEAR,now.getMonth(),now.getDate(),12);
+}
+let selectedDate = initialBookDate();
+let bookYear = TARGET_YEAR;
+let currentMonth = selectedDate.getMonth();
+let pageTurnBusy = false;
+let currentView = "book";
+let dayEntries = new Map();
+let freePages = [];
+let cropImage = null;
+let cropTarget = { type:"day", id:null };
+let cropZoom = 1;
+let cropOffset = {x:0,y:0};
+let dragState = null;
+let currentObjectUrl = null;
+
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2,"0");
+const isLeap = (y) => (y%4===0 && y%100!==0) || y%400===0;
+function dayIndex(date) {
+  if (date.getMonth()===1 && date.getDate()===29) return 366;
+  const start = new Date(date.getFullYear(),0,1,12);
+  const d = Math.floor((new Date(date.getFullYear(),date.getMonth(),date.getDate(),12)-start)/86400000)+1;
+  return d - (isLeap(date.getFullYear()) && date.getMonth()>1 ? 1 : 0);
+}
+function dateKey(date) {
+  const idx = dayIndex(date);
+  return idx===366 ? `${date.getFullYear()}-bonus` : `${date.getFullYear()}-${idx}`;
+}
+function isoDate(date) { return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`; }
+function longDate(date) { return new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date); }
+function formatDate(date, opts={day:"numeric",month:"long"}) { return new Intl.DateTimeFormat("pt-BR",opts).format(date).toUpperCase(); }
+function entryId(date) { return dateKey(date); }
+function openDB() {
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains("days")) d.createObjectStore("days",{keyPath:"id"});
+      if (!d.objectStoreNames.contains("freePages")) d.createObjectStore("freePages",{keyPath:"id"});
+    };
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  });
+}
+function store(name, mode="readonly") { return db.transaction(name,mode).objectStore(name); }
+function dbGetAll(name) { return new Promise((res,rej)=>{const r=store(name).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);}); }
+function dbPut(name,value) { return new Promise((res,rej)=>{const tx=db.transaction(name,"readwrite");tx.objectStore(name).put(value);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);}); }
+function dbDelete(name,id) { return new Promise((res,rej)=>{const tx=db.transaction(name,"readwrite");tx.objectStore(name).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);}); }
+function toast(msg) { const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600); }
+function getDayEntry(date) { return dayEntries.get(entryId(date)); }
+function challengeFor(date) { const idx=dayIndex(date); return idx===366 ? "Um dia extra, fora da rotina" : (CHALLENGES[(idx-1)%CHALLENGES.length] || "Você escolhe"); }
+function safeURL(blob) { return URL.createObjectURL(blob); }
+function imageDataUrl(blob) { return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);}); }
+
+function renderProgress() {
+  const count=[...dayEntries.values()].filter(e=>e.year===bookYear && e.index!==366 && e.image).length;
+  const pct=Math.round(count/365*100);
+  $("progressText").textContent=`${count} de 365 recortes`;
+  $("progressFill").style.width=`${pct}%`;
+  $("progressPercent").textContent=`${pct}%`;
+}
+function renderCalendar() {
+  const first=new Date(bookYear,currentMonth,1,12), total=new Date(bookYear,currentMonth+1,0,12).getDate();
+  $("monthLabel").textContent=MONTHS[currentMonth].toUpperCase();
+  $("monthHeading").textContent=MONTHS[currentMonth].toUpperCase();
+  $("monthSub").textContent=MONTH_LINES[currentMonth];
+  $("leftPageYear").textContent=bookYear;
+  $("prevMonthBtn").disabled=currentMonth===0;
+  $("nextMonthBtn").disabled=currentMonth===11;
+  const grid=$("monthGrid");grid.innerHTML="";
+  ["D","S","T","Q","Q","S","S"].forEach(w=>{const el=document.createElement("div");el.className="weekday";el.textContent=w;grid.appendChild(el);});
+  const offset=first.getDay();
+  for(let i=0;i<offset;i++){const blank=document.createElement("div");grid.appendChild(blank);}
+  for(let day=1;day<=total;day++){
+    const date=new Date(bookYear,currentMonth,day,12);const cell=document.createElement("button");cell.className="day-cell";cell.type="button";
+    const ent=getDayEntry(date);if(ent&&ent.image)cell.classList.add("done");
+    if(date.toDateString()===selectedDate.toDateString())cell.classList.add("selected");
+    const holiday=HOLIDAYS[isoDate(date)];
+    if(holiday){cell.classList.add(holiday.kind);cell.title=`${holiday.name} • ${holiday.scope}`;const dot=document.createElement("span");dot.className="holiday-dot"+(holiday.kind==="facultative"?" facultative":"");cell.appendChild(dot);}
+    const n=document.createElement("span");n.className="day-num";n.textContent=day;cell.appendChild(n);
+    if(ent&&ent.image){const img=document.createElement("img");img.src=safeURL(ent.image);img.alt="Recorte do dia";cell.appendChild(img);const dot=document.createElement("span");dot.className="done-dot";cell.appendChild(dot);}
+    cell.addEventListener("click",()=>{if(date.toDateString()===selectedDate.toDateString())return;pageTurn(()=>{selectedDate=date;},date>selectedDate?"forward":"back");});grid.appendChild(cell);
+  }
+}
+function renderDay() {
+  const date=selectedDate;const idx=dayIndex(date);const ent=getDayEntry(date);
+  $("selectedDateLabel").textContent=formatDate(date,{day:"numeric",month:"long"});
+  $("dayLabel").textContent="DIA "+idx+" / 365";
+  $("challengeText").textContent=challengeFor(date);
+  $("challengeHint").textContent="Encontre uma imagem que represente o desafio. Pode ser uma foto do celular ou uma imagem feita hoje.";
+  $("rightPageYear").textContent=bookYear;
+  $("rightPageNumber").textContent=pad(Math.max(1,Math.ceil(idx/2)));
+  const holiday=HOLIDAYS[isoDate(date)], holidayEl=$("dateHoliday");
+  if(holiday){holidayEl.textContent=`${holiday.name} • ${holiday.scope}`;holidayEl.classList.remove("hidden");holidayEl.classList.toggle("facultative",holiday.kind==="facultative");}
+  else {holidayEl.textContent="";holidayEl.classList.add("hidden");holidayEl.classList.remove("facultative");}
+  $("dayNote").value=ent?.note||"";
+  if(ent?.image){
+    if(currentObjectUrl)URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl=safeURL(ent.image);$("stampImage").src=currentObjectUrl;$("stampImage").classList.remove("hidden");$("stampPlaceholder").classList.add("hidden");
+    $("photoMeta").textContent=ent.savedAt?"Recorte colado • "+new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(ent.savedAt)):"Recorte colado";
+    $("removePhotoBtn").classList.remove("hidden");
+  } else {
+    $("stampImage").classList.add("hidden");$("stampPlaceholder").classList.remove("hidden");$("photoMeta").textContent="Ainda sem recorte";$("removePhotoBtn").classList.add("hidden");
+  }
+  $("prevDayBtn").disabled=isoDate(date)==="2027-01-01";
+  $("nextDayBtn").disabled=isoDate(date)==="2027-12-31";
+}
+
+function renderSpecials() {
+  const root=$("specialGrid");root.innerHTML="";
+  SPECIALS.forEach((item,i)=>{const card=document.createElement("article");card.className="special-card";card.innerHTML=`<span class="special-num">DESAFIO ${item[0]}</span><h3>${item[1]}</h3><p>${item[2]}</p>`;root.appendChild(card);});
+}
+function renderFreePages() {
+  const root=$("freeGrid");root.innerHTML="";
+  if(!freePages.length){root.innerHTML='<div class="free-empty"><strong>Suas páginas em branco estão esperando.</strong>Crie uma página para reunir fotos de uma viagem, festa ou qualquer assunto especial.</div>';return;}
+  freePages.slice().sort((a,b)=>b.createdAt-a.createdAt).forEach(page=>{
+    const card=document.createElement("article");card.className="free-card";
+    const title=document.createElement("input");title.value=page.title||"Uma coleção de lembranças";title.setAttribute("aria-label","Título da página");title.style.cssText="border:0;border-bottom:1px solid #e1d8c8;background:transparent;width:100%;font-size:17px;font-weight:900;padding:4px 0;outline:none";
+    title.addEventListener("change",async()=>{page.title=title.value;await dbPut("freePages",page);});
+    const photos=document.createElement("div");photos.className="free-photos";
+    (page.photos||[]).forEach(blob=>{const img=document.createElement("img");img.src=safeURL(blob);img.alt="Foto de página livre";photos.appendChild(img);});
+    const note=document.createElement("textarea");note.placeholder="Escreva uma lembrança desta página...";note.value=page.note||"";note.addEventListener("change",async()=>{page.note=note.value;await dbPut("freePages",page);});
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap";
+    const add=document.createElement("button");add.className="secondary-button";add.textContent="＋ Fotos";add.style.padding="8px 11px";add.style.fontSize="11px";add.addEventListener("click",()=>{cropTarget={type:"free",id:page.id};$("freePhotoInput").click();});
+    const del=document.createElement("button");del.className="ghost-button";del.textContent="Excluir página";del.style.padding="8px 10px";del.style.fontSize="11px";del.addEventListener("click",async()=>{if(confirm("Excluir esta página livre e suas imagens?")){await dbDelete("freePages",page.id);freePages=await dbGetAll("freePages");renderFreePages();toast("Página excluída.");}});
+    actions.append(add,del);card.append(title,photos,note,actions);root.appendChild(card);
+  });
+}
+function renderAll(){
+  $("yearSelect").value=String(TARGET_YEAR);renderProgress();renderCalendar();renderDay();renderSpecials();
+  $("bookView").classList.toggle("hidden",currentView!=="book");$("specialView").classList.toggle("hidden",currentView!=="special");$("freeView").classList.toggle("hidden",currentView!=="free");
+  document.querySelectorAll(".tab-button").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
+  if(currentView==="free")renderFreePages();
+}
+function setView(view){currentView=view;renderAll();}
+function pageTurn(update,direction="forward"){
+  if(pageTurnBusy){return;}
+  if(currentView!=="book"){update();renderAll();return;}
+  const spread=$("bookView");pageTurnBusy=true;
+  spread.classList.remove("turning-forward","turning-back");
+  void spread.offsetWidth;
+  spread.classList.add(direction==="back"?"turning-back":"turning-forward");
+  window.setTimeout(()=>{
+    update();renderAll();
+    spread.classList.remove("turning-forward","turning-back");
+    pageTurnBusy=false;
+  },740);
+}
+
+function drawPerforatedStamp(ctx,x,y,w,h){
+  // Papel do selo com furos semicirculares retirados das quatro bordas.
+  const radius=Math.min(w,h)*0.04;
+  const positions=Array.from({length:9},(_,i)=>0.06+i*0.11);
+  ctx.save();
+  ctx.fillStyle="#fffdf8";
+  ctx.fillRect(x,y,w,h);
+  ctx.globalCompositeOperation="destination-out";
+  positions.forEach(p=>{
+    ctx.beginPath();ctx.arc(x+p*w,y,radius,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(x+p*w,y+h,radius,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(x,y+p*h,radius,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(x+w,y+p*h,radius,0,Math.PI*2);ctx.fill();
+  });
+  ctx.restore();
+}
+function drawCrop(){
+  const canvas=$("cropCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const x=30,y=30,w=560,h=560;
+  drawPerforatedStamp(ctx,x,y,w,h);
+
+  // A fotografia ocupa a janela retangular central, como nos selos de referência.
+  const inset=58,px=x+inset,py=y+inset,pw=w-inset*2,ph=h-inset*2;
+  ctx.fillStyle="#f1ede5";
+  ctx.fillRect(px,py,pw,ph);
+  if(cropImage){
+    const base=Math.max(pw/cropImage.width,ph/cropImage.height)*cropZoom;
+    const dw=cropImage.width*base,dh=cropImage.height*base;
+    const dx=px+(pw-dw)/2+cropOffset.x,dy=py+(ph-dh)/2+cropOffset.y;
+    ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
+    ctx.drawImage(cropImage,dx,dy,dw,dh);
+    ctx.restore();
+  }
+  ctx.save();ctx.strokeStyle="rgba(100,88,68,.20)";ctx.lineWidth=2;ctx.strokeRect(px+1,py+1,pw-2,ph-2);ctx.restore();
+}
+function openCrop(file,target){
+  if(!file||!file.type.startsWith("image/")){toast("Escolha um arquivo de imagem.");return;}
+  const reader=new FileReader();reader.onload=()=>{
+    const img=new Image();img.onload=()=>{cropImage=img;cropTarget=target;cropZoom=1;cropOffset={x:0,y:0};$("zoomRange").value="1";$("zoomValue").textContent="1,0×";drawCrop();$("cropModal").classList.add("open");};img.onerror=()=>toast("Não foi possível abrir esta imagem.");img.src=reader.result;
+  };reader.onerror=()=>toast("Falha ao ler a imagem.");reader.readAsDataURL(file);
+}
+function closeCrop(){$("cropModal").classList.remove("open");cropImage=null;dragState=null;}
+function cropToBlob(){return new Promise(resolve=>$("cropCanvas").toBlob(resolve,"image/png",.95));}
+async function saveCrop(){
+  if(!cropImage)return;
+  const blob=await cropToBlob();if(!blob){toast("Não foi possível criar o recorte.");return;}
+  if(cropTarget.type==="day"){
+    const id=entryId(selectedDate),idx=dayIndex(selectedDate);const old=dayEntries.get(id)||{id,year:bookYear,index:idx,note:""};old.image=blob;old.savedAt=Date.now();old.year=bookYear;old.index=idx;await dbPut("days",old);dayEntries.set(id,old);renderAll();toast("Recorte colado no seu livro!");
+  } else {
+    const page=freePages.find(p=>p.id===cropTarget.id);if(page){page.photos=page.photos||[];page.photos.push(blob);await dbPut("freePages",page);freePages=await dbGetAll("freePages");renderFreePages();toast("Imagem adicionada à página livre!");}
+  }
+  closeCrop();
+}
+
+async function saveNote(){
+  const id=entryId(selectedDate),idx=dayIndex(selectedDate);const old=dayEntries.get(id)||{id,year:bookYear,index:idx,note:""};old.note=$("dayNote").value;old.year=bookYear;old.index=idx;await dbPut("days",old);dayEntries.set(id,old);renderProgress();
+}
+async function removeDayPhoto(){const id=entryId(selectedDate);const ent=dayEntries.get(id);if(!ent)return;delete ent.image;await dbPut("days",ent);dayEntries.set(id,ent);renderAll();toast("Imagem retirada. A legenda foi mantida.");}
+function navigateDay(step){
+  const next=new Date(selectedDate);next.setDate(next.getDate()+step);
+  if(next.getFullYear()!==TARGET_YEAR)return;
+  pageTurn(()=>{selectedDate=next;currentMonth=next.getMonth();},step>0?"forward":"back");
+}
+async function createFreePage(){const page={id:"free-"+Date.now()+"-"+Math.random().toString(16).slice(2),title:"Uma coleção de lembranças",note:"",photos:[],createdAt:Date.now()};await dbPut("freePages",page);freePages=await dbGetAll("freePages");currentView="free";renderAll();toast("Página livre criada.");}
+
+async function makeBackup(){
+  toast("Preparando seu backup...");
+  const days=await dbGetAll("days"),pages=await dbGetAll("freePages");
+  const encode=async obj=>({...obj,image:obj.image?await imageDataUrl(obj.image):null,photos:obj.photos?await Promise.all(obj.photos.map(imageDataUrl)):undefined});
+  const payload={app:"Um Recorte por Dia",version:1,createdAt:new Date().toISOString(),days:await Promise.all(days.map(encode)),freePages:await Promise.all(pages.map(encode))};
+  const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`um-recorte-por-dia-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast("Backup exportado.");
+}
+function dataUrlBlob(dataUrl){return fetch(dataUrl).then(r=>r.blob());}
+async function restoreBackup(file){
+  try{
+    const payload=JSON.parse(await file.text());if(payload.app!=="Um Recorte por Dia"||!Array.isArray(payload.days)||!Array.isArray(payload.freePages))throw new Error("Arquivo inválido");
+    if(!confirm("Restaurar este backup? Os registros com o mesmo dia serão substituídos."))return;
+    for(const item of payload.days){if(item.image)item.image=await dataUrlBlob(item.image);await dbPut("days",item);}
+    for(const item of payload.freePages){if(item.photos)item.photos=await Promise.all(item.photos.map(dataUrlBlob));await dbPut("freePages",item);}
+    dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");renderAll();toast("Backup restaurado com sucesso.");
+  }catch(e){console.error(e);toast("Não foi possível restaurar este arquivo.");}
+}
+
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function printHolidayLabel(date){const h=HOLIDAYS[isoDate(date)];return h?`${h.name} • ${h.scope}`:"";}
+async function exportAlbumPdf(){
+  const printWindow=window.open("about:blank","_blank");
+  if(!printWindow){toast("Permita a abertura de pop-ups para exportar o PDF.");return;}
+  printWindow.document.open();
+  printWindow.document.write("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Preparando álbum 2027</title></head><body style='font:16px Arial;padding:32px;color:#222'>Preparando seu álbum de 2027 para impressão…</body></html>");
+  printWindow.document.close();
+  toast("Preparando o álbum completo para PDF…");
+  try{
+    const pages=[];
+    pages.push(`<section class="paper-page cover-print"><div class="cover-brand-print">UM RECORTE POR DIA</div><div class="cover-stamp">✂</div><h1>UM<br><span>RECORTE</span><br>POR DIA</h1><p class="cover-subline">365 DIAS • 365 DESAFIOS • 365 MEMÓRIAS</p><div class="cover-year">2027</div><p class="cover-tag">ACHE • RECORTE • COLE</p><footer>O que ia para o lixo vira memória.</footer></section>`);
+    for(let i=0;i<365;i++){
+      const date=new Date(TARGET_YEAR,0,1+i,12),ent=getDayEntry(date);
+      const photo=ent?.image?await imageDataUrl(ent.image):null;
+      const holiday=printHolidayLabel(date);
+      const visual=photo?`<img class="stamp-image-print" src="${photo}" alt="Recorte do dia ${i+1}">`:`<div class="empty-stamp-print"><span>✂</span><strong>Seu recorte começa aqui</strong><small>Espaço reservado para a memória deste dia</small></div>`;
+      pages.push(`<section class="paper-page daily-print"><header><span>UM RECORTE POR DIA</span><span>2027 • ${String(i+1).padStart(3,"0")}/365</span></header><div class="date-print"><small>DIA ${i+1} DE 365</small><h2>${escapeHTML(longDate(date))}</h2></div>${holiday?`<div class="holiday-print">${escapeHTML(holiday)}</div>`:""}<div class="challenge-print"><small>DESAFIO DO DIA</small><h3>${escapeHTML(challengeFor(date))}</h3><p>Encontre uma imagem que represente este desafio. Observe o cotidiano e guarde um detalhe do seu dia.</p></div><div class="photo-frame">${visual}</div><div class="note-print"><small>MINHA LEMBRANÇA</small><p>${escapeHTML(ent?.note||" ").replace(/\n/g,"<br>")}</p></div><footer><span>O que ia para o lixo vira memória</span><span>${String(i+1).padStart(3,"0")}</span></footer></section>`);
+    }
+    // Desafios especiais seguem como páginas extras no final do álbum.
+    SPECIALS.forEach((item,i)=>{
+      pages.push(`<section class="paper-page extra-print"><header><span>DESAFIO ESPECIAL</span><span>${item[0]} / 12</span></header><div class="extra-title"><small>UM CONVITE PARA OLHAR DE OUTRO JEITO</small><h2>${escapeHTML(item[1])}</h2><p>${escapeHTML(item[2])}</p></div><div class="extra-stamps"><div class="empty-stamp-print"><span>✂</span><strong>Recorte 1</strong></div><div class="empty-stamp-print"><span>✂</span><strong>Recorte 2</strong></div><div class="empty-stamp-print"><span>✂</span><strong>Recorte 3</strong></div></div><footer><span>Desafios especiais • 2027</span><span>${item[0]}</span></footer></section>`);
+    });
+    // As páginas livres e suas fotos também entram na exportação.
+    for(let i=0;i<freePages.length;i++){
+      const page=freePages[i], photos=await Promise.all((page.photos||[]).map(imageDataUrl));
+      const photoHTML=photos.length?photos.map(src=>`<img class="free-print-photo" src="${src}" alt="Foto da página livre">`).join(""):`<div class="empty-stamp-print"><span>✂</span><strong>Adicione suas lembranças</strong></div>`;
+      pages.push(`<section class="paper-page free-print-page"><header><span>PÁGINA LIVRE</span><span>${String(i+1).padStart(2,"0")}</span></header><div class="extra-title"><small>SEM REGRAS, SEM LIMITE</small><h2>${escapeHTML(page.title||"Uma coleção de lembranças")}</h2></div><div class="free-print-grid">${photoHTML}</div><div class="note-print"><small>MINHA HISTÓRIA</small><p>${escapeHTML(page.note||" ").replace(/\n/g,"<br>")}</p></div><footer><span>Um recorte por dia • 2027</span><span>✦</span></footer></section>`);
+    }
+    const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Um Recorte por Dia • 2027</title><style>
+      @page{size:A5 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#ddd;color:#171717;font-family:Arial,Helvetica,sans-serif}.help{max-width:760px;margin:18px auto;padding:14px 18px;background:#fff;border-radius:10px;font:14px/1.5 Arial;color:#333}.paper-page{width:148mm;height:210mm;position:relative;overflow:hidden;margin:12px auto;padding:13mm 13mm 12mm;background:#f7f3e9;background-image:radial-gradient(rgba(180,165,140,.18) .5px,transparent .5px);background-size:8px 8px;page-break-after:always;break-after:page;display:flex;flex-direction:column;box-shadow:0 3px 16px #0002}.paper-page:after{content:"";position:absolute;top:0;left:0;width:5mm;height:100%;background:linear-gradient(90deg,rgba(50,38,22,.12),transparent);pointer-events:none}.paper-page header,.paper-page footer{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#81796d;font-size:8pt;font-weight:bold;letter-spacing:.1em;text-transform:uppercase}.paper-page header{border-bottom:1px solid #d9d0c0;padding-bottom:6mm}.paper-page footer{margin-top:auto;border-top:1px solid #d9d0c0;padding-top:5mm;font-family:Georgia,serif;font-style:italic;font-weight:normal;letter-spacing:0;text-transform:none}.cover-print{justify-content:center;align-items:center;text-align:center;padding:17mm}.cover-print .cover-brand-print{font-weight:900;color:#1648b7;letter-spacing:.2em;font-size:11pt}.cover-stamp{margin:20mm 0 10mm;width:27mm;height:27mm;border:0;display:grid;place-items:center;color:#ef633b;font-size:27pt;transform:rotate(7deg);background:#fff;position:relative;filter:drop-shadow(0 1mm 1mm #0002);clip-path:url(#postageClipPath);-webkit-clip-path:url(#postageClipPath)}.cover-stamp:after{content:"";position:absolute;inset:14%;border:0.25mm dashed rgba(22,72,183,.35)}.cover-print h1{font-size:36pt;line-height:.85;letter-spacing:-.07em;margin:0;font-weight:1000}.cover-print h1 span{color:#1648b7}.cover-subline{font-size:8pt;letter-spacing:.13em;font-weight:bold;margin:10mm 0}.cover-year{font-family:Georgia,serif;font-size:40pt;color:#1648b7;font-weight:bold}.cover-tag{background:#f5d65b;padding:3mm 5mm;font-weight:bold;letter-spacing:.12em;font-size:9pt}.cover-print footer{position:absolute;bottom:15mm;color:#777;font:italic 10pt Georgia}.date-print{margin:9mm 0 5mm}.date-print small,.challenge-print small,.note-print small,.extra-title small{font-size:8pt;letter-spacing:.15em;font-weight:900;color:#8b8275}.date-print h2{margin:2mm 0;font-size:19pt;letter-spacing:-.04em;text-transform:capitalize}.challenge-print{background:#fffdf8;border:1px solid #e1d8c8;box-shadow:2mm 2mm 0 #0000000b;padding:5mm;margin-bottom:5mm}.challenge-print h3{font-size:21pt;line-height:1.02;letter-spacing:-.05em;margin:3mm 0 2mm}.challenge-print p{font-size:9pt;color:#70695f;line-height:1.4;margin:0}.holiday-print{align-self:flex-start;margin-bottom:4mm;padding:2mm 3mm;border-radius:2mm;background:#fff0d9;color:#94561d;font-size:8pt;font-weight:bold}.photo-frame{flex:1;min-height:0;display:grid;place-items:center;padding:4mm 0}.stamp-image-print{max-width:105mm;max-height:105mm;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 3mm 2mm #0002);clip-path:url(#postageClipPath);-webkit-clip-path:url(#postageClipPath)}.empty-stamp-print{width:95mm;height:95mm;max-width:100%;max-height:100%;border:0;background:#fffdf8;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#1648b7;gap:3mm;padding:6mm;position:relative;filter:drop-shadow(0 2mm 1.5mm #0002);clip-path:url(#postageClipPath);-webkit-clip-path:url(#postageClipPath)}.empty-stamp-print:after{content:"";position:absolute;inset:14%;border:0.3mm dashed #d2cabb;pointer-events:none}.empty-stamp-print span{font-size:25pt}.empty-stamp-print strong{font-size:11pt}.empty-stamp-print small{font-size:8pt;color:#898174}.note-print{min-height:19mm;margin-top:3mm;border-top:1px dashed #d3c9b8;padding-top:4mm}.note-print p{font-family:Georgia,serif;font-size:10pt;line-height:1.45;margin:2mm 0 0;white-space:normal}.extra-title{margin:16mm 0 10mm}.extra-title h2{font-size:27pt;line-height:.96;letter-spacing:-.06em;margin:4mm 0}.extra-title p{font-size:11pt;line-height:1.5;color:#70695f}.extra-stamps{display:grid;grid-template-columns:1fr 1fr;gap:8mm;justify-items:center;align-content:center;flex:1}.extra-stamps .empty-stamp-print{width:52mm;height:52mm}.free-print-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7mm;margin:9mm 0;align-content:start}.free-print-photo{width:100%;height:52mm;object-fit:contain;filter:drop-shadow(0 2mm 2mm #0002);clip-path:url(#postageClipPath);-webkit-clip-path:url(#postageClipPath)}.free-print-page .note-print{margin-top:auto}.help strong{color:#1648b7}@media print{html,body{background:#fff}.help{display:none}.paper-page{margin:0;box-shadow:none;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper-page:last-child{page-break-after:auto;break-after:auto}}
+      </style></head><body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><clipPath id="postageClipPath" clipPathUnits="objectBoundingBox"><path d="M 0 0 L 0.0200 0 A 0.0400 0.0400 0 0 0 0.1000 0 L 0.1300 0 A 0.0400 0.0400 0 0 0 0.2100 0 L 0.2400 0 A 0.0400 0.0400 0 0 0 0.3200 0 L 0.3500 0 A 0.0400 0.0400 0 0 0 0.4300 0 L 0.4600 0 A 0.0400 0.0400 0 0 0 0.5400 0 L 0.5700 0 A 0.0400 0.0400 0 0 0 0.6500 0 L 0.6800 0 A 0.0400 0.0400 0 0 0 0.7600 0 L 0.7900 0 A 0.0400 0.0400 0 0 0 0.8700 0 L 0.9000 0 A 0.0400 0.0400 0 0 0 0.9800 0 L 1 0 L 1 0.0200 A 0.0400 0.0400 0 0 0 1 0.1000 L 1 0.1300 A 0.0400 0.0400 0 0 0 1 0.2100 L 1 0.2400 A 0.0400 0.0400 0 0 0 1 0.3200 L 1 0.3500 A 0.0400 0.0400 0 0 0 1 0.4300 L 1 0.4600 A 0.0400 0.0400 0 0 0 1 0.5400 L 1 0.5700 A 0.0400 0.0400 0 0 0 1 0.6500 L 1 0.6800 A 0.0400 0.0400 0 0 0 1 0.7600 L 1 0.7900 A 0.0400 0.0400 0 0 0 1 0.8700 L 1 0.9000 A 0.0400 0.0400 0 0 0 1 0.9800 L 1 1 L 0.9800 1 A 0.0400 0.0400 0 0 0 0.9000 1 L 0.8700 1 A 0.0400 0.0400 0 0 0 0.7900 1 L 0.7600 1 A 0.0400 0.0400 0 0 0 0.6800 1 L 0.6500 1 A 0.0400 0.0400 0 0 0 0.5700 1 L 0.5400 1 A 0.0400 0.0400 0 0 0 0.4600 1 L 0.4300 1 A 0.0400 0.0400 0 0 0 0.3500 1 L 0.3200 1 A 0.0400 0.0400 0 0 0 0.2400 1 L 0.2100 1 A 0.0400 0.0400 0 0 0 0.1300 1 L 0.1000 1 A 0.0400 0.0400 0 0 0 0.0200 1 L 0 1 L 0 0.9800 A 0.0400 0.0400 0 0 0 0 0.9000 L 0 0.8700 A 0.0400 0.0400 0 0 0 0 0.7900 L 0 0.7600 A 0.0400 0.0400 0 0 0 0 0.6800 L 0 0.6500 A 0.0400 0.0400 0 0 0 0 0.5700 L 0 0.5400 A 0.0400 0.0400 0 0 0 0 0.4600 L 0 0.4300 A 0.0400 0.0400 0 0 0 0 0.3500 L 0 0.3200 A 0.0400 0.0400 0 0 0 0 0.2400 L 0 0.2100 A 0.0400 0.0400 0 0 0 0 0.1300 L 0 0.1000 A 0.0400 0.0400 0 0 0 0 0.0200 Z"/></clipPath></defs></svg><div class="help"><strong>Seu álbum está pronto.</strong> Na janela de impressão, escolha <b>Salvar como PDF</b>, papel <b>A5</b>, margens <b>Nenhuma</b> e ative os gráficos de plano de fundo para preservar as cores e a textura.</div>${pages.join("")}</body></html>`;
+    let printed=false;
+    const printNow=()=>{if(printed)return;printed=true;try{printWindow.focus();printWindow.print();}catch(err){console.warn("Print dialog",err);}};
+    printWindow.addEventListener("load",()=>setTimeout(printNow,700),{once:true});
+    printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
+    setTimeout(printNow,2200);
+    toast(`Álbum preparado: ${365+SPECIALS.length+freePages.length} páginas de conteúdo, além da capa.`);
+  }catch(err){console.error(err);try{printWindow.close();}catch(_){}toast("Não foi possível preparar o PDF. Confira o espaço disponível no dispositivo.");}
+}
+
+function setupYearSelect(){
+  const sel=$("yearSelect");sel.innerHTML="";
+  const o=document.createElement("option");o.value=TARGET_YEAR;o.textContent=TARGET_YEAR;sel.appendChild(o);
+  sel.value=String(TARGET_YEAR);sel.disabled=true;
+}
+function bindEvents(){
+  $("openBookBtn").addEventListener("click",()=>{const cover=document.querySelector(".cover");cover.classList.add("opening");setTimeout(()=>{$("coverScreen").classList.remove("active");$("bookScreen").classList.add("active");cover.classList.remove("opening");renderAll();},520);});
+  document.querySelectorAll(".tab-button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+  $("prevMonthBtn").addEventListener("click",()=>{if(currentMonth===0)return;pageTurn(()=>{currentMonth--;const last=new Date(bookYear,currentMonth+1,0).getDate();selectedDate=new Date(bookYear,currentMonth,Math.min(selectedDate.getDate(),last),12);},"back");});
+  $("nextMonthBtn").addEventListener("click",()=>{if(currentMonth===11)return;pageTurn(()=>{currentMonth++;const last=new Date(bookYear,currentMonth+1,0).getDate();selectedDate=new Date(bookYear,currentMonth,Math.min(selectedDate.getDate(),last),12);},"forward");});
+  $("prevDayBtn").addEventListener("click",()=>navigateDay(-1));$("nextDayBtn").addEventListener("click",()=>navigateDay(1));
+  $("addPhotoBtn").addEventListener("click",()=>{$("photoInput").click();});
+  $("photoInput").addEventListener("change",e=>{const file=e.target.files[0];openCrop(file,{type:"day",id:entryId(selectedDate)});e.target.value="";});
+  $("freePhotoInput").addEventListener("change",e=>{const files=[...e.target.files];if(files.length)openCrop(files[0],cropTarget);if(files.length>1)toast("Nesta versão, adicione as fotos uma de cada vez para recortar cada selo.");e.target.value="";});
+  $("removePhotoBtn").addEventListener("click",removeDayPhoto);
+  $("dayNote").addEventListener("change",saveNote);
+  $("newFreePageBtn").addEventListener("click",createFreePage);
+  $("closeCropBtn").addEventListener("click",closeCrop);$("cancelCropBtn").addEventListener("click",closeCrop);$("saveCropBtn").addEventListener("click",saveCrop);
+  $("zoomRange").addEventListener("input",e=>{cropZoom=Number(e.target.value);$("zoomValue").textContent=cropZoom.toFixed(1).replace(".",",")+"×";drawCrop();});
+  const canvas=$("cropCanvas");
+  canvas.addEventListener("pointerdown",e=>{if(!cropImage)return;canvas.setPointerCapture(e.pointerId);dragState={x:e.clientX,y:e.clientY,ox:cropOffset.x,oy:cropOffset.y};canvas.classList.add("dragging");});
+  canvas.addEventListener("pointermove",e=>{if(!dragState)return;const scale=canvas.width/canvas.getBoundingClientRect().width;cropOffset.x=dragState.ox+(e.clientX-dragState.x)*scale;cropOffset.y=dragState.oy+(e.clientY-dragState.y)*scale;drawCrop();});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>canvas.addEventListener(ev,()=>{dragState=null;canvas.classList.remove("dragging");}));
+  $("exportPdfBtn").addEventListener("click",exportAlbumPdf);
+  $("backupBtn").addEventListener("click",makeBackup);$("restoreBtn").addEventListener("click",()=>$("restoreInput").click());$("restoreInput").addEventListener("change",e=>{if(e.target.files[0])restoreBackup(e.target.files[0]);e.target.value="";});
+}
+
+(async function init(){
+  try{db=await openDB();dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");}
+  catch(e){console.error(e);toast("O armazenamento local não está disponível neste navegador.");}
+  selectedDate=initialBookDate();bookYear=TARGET_YEAR;currentMonth=selectedDate.getMonth();
+  setupYearSelect();bindEvents();renderAll();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(err=>console.warn("SW",err));
+})();
+</script>
+</body>
+</html>
