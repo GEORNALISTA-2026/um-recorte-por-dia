@@ -1,558 +1,149 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Um Click por Dia: um calendário visual para registrar 365 dias de memórias em fotografias no formato de selo postal.">
-  <title>Um Click por Dia • 2027</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <style>
-    :root {
-      --paper: #f7f3e9;
-      --paper-deep: #efe8d9;
-      --ink: #171717;
-      --muted: #74716b;
-      --blue: #1648b7;
-      --blue-soft: #7db6e5;
-      --orange: #ef633b;
-      --pink: #ef8db3;
-      --yellow: #f5d65b;
-      --green: #4b8060;
-      --line: rgba(32, 31, 28, .16);
-      --shadow: 0 12px 32px rgba(46, 37, 23, .10);
-      --radius: 18px;
-    }
-    .svg-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: #e9e5dd;
-      font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
-      min-height: 100vh;
-    }
-    button, input, textarea, select { font: inherit; }
-    button { cursor: pointer; }
-    .app-shell { max-width: 1440px; margin: 0 auto; padding: 22px; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 18px; }
-    .brand { display:flex; align-items:center; gap:11px; font-weight:900; letter-spacing:-.04em; font-size:18px; }
-    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:var(--blue); color:white; font-size:21px; transform:rotate(-8deg); box-shadow:3px 3px 0 var(--orange); }
-    .top-actions { display:flex; gap:8px; align-items:center; }
-    .year-select, .icon-button, .ghost-button, .primary-button, .secondary-button {
-      border:1px solid var(--line); border-radius:999px; padding:10px 15px; background:rgba(255,255,255,.65); color:var(--ink); font-weight:800;
-    }
-    .year-select { padding:10px 30px 10px 14px; }
-    .icon-button { width:42px; height:42px; padding:0; display:grid; place-items:center; font-size:18px; }
-    .primary-button { background:var(--blue); color:#fff; border-color:var(--blue); box-shadow:0 4px 0 #0c3188; }
-    .primary-button:hover { transform:translateY(-1px); box-shadow:0 5px 0 #0c3188; }
-    .secondary-button { background:#fff; }
-    .ghost-button { background:transparent; }
-    .primary-button:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
-    .screen { display:none; }
-    .screen.active { display:block; }
-
-    /* Capa */
-    .cover-stage { min-height:calc(100vh - 108px); display:grid; place-items:center; padding:22px 0 45px; }
-    .cover {
-      width:min(570px, 92vw); min-height:690px; position:relative; overflow:hidden;
-      background:var(--paper); border:1px solid #ddd5c7; border-radius:5px 13px 13px 5px;
-      box-shadow:18px 22px 45px rgba(28,23,17,.2), inset -7px 0 0 rgba(0,0,0,.035);
-      padding:36px 34px 30px; transform:rotate(-1deg);
-    }
-    .cover:before { content:""; position:absolute; inset:0; opacity:.5; pointer-events:none; background-image:radial-gradient(#c7bda8 .55px, transparent .55px); background-size:7px 7px; }
-    .cover-content { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; align-items:center; text-align:center; }
-    .cover-brand { font-size:20px; font-weight:900; color:var(--blue); margin:5px 0 38px; letter-spacing:-.04em; }
-    .cover-brand span { color:var(--orange); text-decoration:line-through; }
-    .cover-kicker { background:var(--pink); padding:11px 17px; font-family:Georgia,serif; font-style:italic; font-weight:bold; transform:rotate(-7deg); box-shadow:3px 4px 0 rgba(0,0,0,.08); }
-    .cover-title { margin:30px 0 4px; text-transform:uppercase; line-height:.82; letter-spacing:-.075em; font-weight:1000; font-size:clamp(64px, 11vw, 106px); }
-    .cover-title .blue { display:block; color:var(--blue); font-size:1.02em; transform:rotate(-2deg); }
-    .cover-subtitle { margin-top:17px; font-size:14px; font-weight:900; letter-spacing:.13em; text-transform:uppercase; }
-    .cover-illustration { margin:26px 0 22px; width:100%; height:155px; display:flex; justify-content:space-around; align-items:end; color:var(--blue); }
-    .doodle-person { font-size:72px; filter:grayscale(1); }
-    .stamp-mini { width:96px; height:96px; border:0; position:relative; display:grid; place-items:center; transform:rotate(8deg); color:var(--blue); font-size:44px; background:#fff; filter:drop-shadow(0 3px 3px rgba(0,0,0,.16)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
-    .stamp-mini:after { content:""; position:absolute; inset:14%; border:1px dashed rgba(22,72,183,.35); pointer-events:none; }
-    .cover-note { background:var(--yellow); padding:9px 13px; font-weight:900; transform:rotate(4deg); margin-top:4px; }
-    .cover-footer { margin-top:auto; padding-top:26px; display:flex; flex-direction:column; gap:14px; width:100%; align-items:center; }
-    .cover-footer small { color:var(--muted); letter-spacing:.12em; font-weight:800; }
-    .cover-footer .primary-button { font-size:16px; padding:15px 26px; }
-    .shape { position:absolute; background:var(--blue-soft); border-radius:50% 0 50% 0; opacity:.7; }
-    .shape.s1 { width:88px; height:100px; left:-25px; top:115px; transform:rotate(-20deg); }
-    .shape.s2 { width:75px; height:60px; right:-18px; top:70px; transform:rotate(25deg); }
-    .shape.s3 { width:100px; height:70px; left:10px; bottom:20px; transform:rotate(12deg); }
-    .shape.s4 { width:70px; height:85px; right:5px; bottom:90px; transform:rotate(-15deg); }
-
-    /* Livro */
-    .book-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
-    .book-tabs { display:flex; gap:7px; flex-wrap:wrap; }
-    .tab-button { border:1px solid var(--line); background:rgba(255,255,255,.55); padding:10px 14px; border-radius:999px; font-weight:900; color:#4d4a45; }
-    .tab-button.active { background:var(--ink); color:white; border-color:var(--ink); }
-    .progress-wrap { display:flex; align-items:center; gap:10px; min-width:200px; }
-    .progress-label { font-size:12px; font-weight:900; white-space:nowrap; color:var(--muted); }
-    .progress-track { height:9px; width:160px; background:#dcd5c8; border-radius:99px; overflow:hidden; }
-    .progress-fill { width:0; height:100%; background:var(--blue); border-radius:99px; transition:width .3s ease; }
-    .book-spread { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; background:var(--paper); border:1px solid #ded7c9; border-radius:12px; box-shadow:var(--shadow); overflow:hidden; position:relative; }
-    .book-spread:after { content:""; position:absolute; top:0; bottom:0; width:18px; left:calc(50% - 9px); background:linear-gradient(90deg,rgba(40,30,20,.035),rgba(255,255,255,.55),rgba(40,30,20,.045)); pointer-events:none; }
-    .page { min-height:690px; padding:28px clamp(18px,3vw,42px) 25px; position:relative; background-image:radial-gradient(rgba(180,165,140,.17) .5px, transparent .5px); background-size:8px 8px; }
-    .page.left { border-right:1px solid rgba(130,115,90,.10); }
-    .page.right { border-left:1px solid rgba(255,255,255,.8); }
-    .page-header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:20px; }
-    .page-eyebrow { font-size:11px; font-weight:1000; letter-spacing:.17em; color:var(--muted); text-transform:uppercase; }
-    .page-number { font-family:Georgia,serif; font-style:italic; color:#8c8578; }
-    .month-heading { font-size:26px; font-weight:1000; letter-spacing:-.06em; text-transform:uppercase; margin:0 0 4px; }
-    .month-sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
-    .month-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
-    .weekday { color:#9a9387; font-size:10px; font-weight:900; text-align:center; padding:5px 0; }
-    .day-cell { border:1px solid rgba(30,30,30,.18); background:rgba(255,255,255,.64); aspect-ratio:1; min-width:0; padding:4px; position:relative; display:flex; align-items:center; justify-content:center; border-radius:3px; transition:.15s; }
-    .day-cell:hover { border-color:var(--blue); transform:translateY(-2px); }
-    .day-cell.selected { outline:2px solid var(--blue); outline-offset:1px; background:#e9f1ff; }
-    .day-cell.done { background:#fff; border-color:#9eaf9f; }
-    .day-cell .day-num { position:absolute; top:4px; left:5px; font-size:10px; font-weight:900; color:#756e63; }
-    .day-cell .done-dot { position:absolute; right:5px; top:5px; width:6px; height:6px; background:var(--green); border-radius:50%; }
-    .day-cell img { width:78%; height:70%; object-fit:contain; border:0; filter:drop-shadow(0 1px 3px rgba(0,0,0,.23)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
-    .day-cell.bonus { background:#fff6d2; }
-    .calendar-legend { display:flex; justify-content:space-between; gap:8px; margin-top:14px; color:var(--muted); font-size:11px; }
-    .month-nav { display:flex; gap:6px; }
-    .month-nav button { width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:white; }
-    .today-card { background:#fffdf8; border:1px solid #e3dacb; box-shadow:4px 5px 0 rgba(0,0,0,.045); padding:19px; position:relative; margin-bottom:15px; }
-    .today-card:before { content:""; position:absolute; width:75px; height:17px; background:rgba(238,177,114,.48); top:-8px; left:calc(50% - 37px); transform:rotate(-2deg); }
-    .day-stamp-label { display:inline-block; background:var(--yellow); padding:5px 9px; font-size:10px; font-weight:1000; letter-spacing:.13em; text-transform:uppercase; transform:rotate(-2deg); }
-    .challenge-title { font-size:clamp(25px,3vw,39px); line-height:.98; letter-spacing:-.055em; font-weight:1000; margin:13px 0 8px; }
-    .challenge-hint { color:var(--muted); font-size:13px; line-height:1.45; margin:0; }
-    .stamp-area { min-height:280px; display:grid; place-items:center; padding:17px 0; }
-    .stamp-placeholder { width:min(280px,84%); aspect-ratio:1; background:#fffdf8; border:0; position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#777064; padding:22px; filter:drop-shadow(0 8px 8px rgba(38,30,20,.18)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
-    .stamp-placeholder:after { content:""; position:absolute; inset:14%; border:1px dashed #d9d1c3; pointer-events:none; }
-    .stamp-placeholder .plus { font-size:38px; color:var(--blue); line-height:1; margin-bottom:8px; }
-    .stamp-image { width:min(280px,84%); aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 9px 8px rgba(38,30,20,.18)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
-    .stamp-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-top:12px; font-size:11px; color:var(--muted); }
-    .day-note { width:100%; resize:vertical; min-height:67px; border:1px solid #ded6c8; background:rgba(255,255,255,.7); padding:10px 12px; border-radius:9px; font-size:13px; outline:none; }
-    .day-note:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(22,72,183,.09); }
-    .entry-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:11px; }
-    .entry-actions .primary-button, .entry-actions .secondary-button { font-size:12px; padding:10px 13px; }
-    .date-controls { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:13px; }
-    .date-controls button { border:1px solid var(--line); background:#fff; border-radius:99px; padding:7px 11px; font-size:12px; font-weight:900; }
-    .date-controls .date-label { color:var(--muted); font-size:12px; font-weight:900; text-align:center; }
-    .page-footer { margin-top:20px; border-top:1px solid rgba(100,90,75,.17); padding-top:12px; display:flex; justify-content:space-between; color:#9a9387; font-family:Georgia,serif; font-style:italic; font-size:11px; }
-
-    /* Páginas especiais / livres */
-    .wide-page { background:var(--paper); border:1px solid #ded7c9; border-radius:12px; box-shadow:var(--shadow); padding:clamp(22px,4vw,48px); min-height:650px; }
-    .section-heading { font-size:clamp(34px,5vw,58px); letter-spacing:-.07em; line-height:.9; font-weight:1000; margin:0 0 12px; text-transform:uppercase; }
-    .section-heading .blue { color:var(--blue); }
-    .section-intro { color:var(--muted); max-width:650px; line-height:1.5; margin-bottom:28px; }
-    .special-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
-    .special-card { min-height:190px; background:#fffdf8; border:1px solid #e4dccc; padding:18px; box-shadow:4px 5px 0 rgba(0,0,0,.04); position:relative; }
-    .special-card:nth-child(2n) { transform:rotate(1deg); background:#fff8e7; }
-    .special-card:nth-child(3n) { transform:rotate(-1deg); background:#f4f7ff; }
-    .special-num { display:inline-block; color:var(--blue); font-weight:1000; font-size:12px; margin-bottom:12px; }
-    .special-card h3 { margin:0 0 8px; font-size:20px; letter-spacing:-.04em; }
-    .special-card p { color:var(--muted); font-size:13px; line-height:1.45; margin:0; }
-    .free-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
-    .free-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
-    .free-card { background:#fffdf8; border:1px solid #e3dacb; padding:14px; box-shadow:4px 5px 0 rgba(0,0,0,.04); }
-    .free-card h3 { margin:4px 0 10px; font-size:17px; }
-    .free-photos { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; }
-    .free-photos img { width:100%; aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.15)); clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); }
-    .free-card textarea { margin-top:10px; width:100%; border:1px solid #e2daca; border-radius:8px; min-height:60px; padding:8px; resize:vertical; background:#fff; font-size:12px; }
-    .free-empty { text-align:center; border:1px dashed #cfc5b3; padding:50px 18px; color:var(--muted); }
-    .free-empty strong { display:block; font-size:22px; color:var(--ink); margin-bottom:8px; }
-
-    /* Modal de recorte */
-    .modal-backdrop { position:fixed; inset:0; background:rgba(24,22,20,.68); z-index:50; display:none; align-items:center; justify-content:center; padding:16px; }
-    .modal-backdrop.open { display:flex; }
-    .crop-modal { width:min(670px,100%); max-height:min(94vh,900px); overflow:auto; background:var(--paper); border-radius:17px; padding:22px; box-shadow:0 20px 70px rgba(0,0,0,.35); }
-    .modal-head { display:flex; justify-content:space-between; gap:12px; align-items:start; margin-bottom:15px; }
-    .modal-head h2 { margin:0; font-size:27px; letter-spacing:-.05em; }
-    .modal-head p { margin:4px 0 0; color:var(--muted); font-size:12px; }
-    .crop-stage { display:grid; place-items:center; background:#e7e0d3; border-radius:12px; padding:15px; background-image:radial-gradient(rgba(90,78,58,.10) .65px,transparent .65px); background-size:10px 10px; }
-    #cropCanvas { width:min(100%,430px); height:auto; touch-action:none; cursor:grab; filter:drop-shadow(0 8px 8px rgba(0,0,0,.17)); }
-    #cropCanvas.dragging { cursor:grabbing; }
-    .crop-controls { display:grid; grid-template-columns:1fr; gap:12px; margin:16px 0; }
-    .crop-controls label { display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:12px; color:#514d46; }
-    .crop-controls input { width:100%; accent-color:var(--blue); }
-    .crop-hint { color:var(--muted); font-size:11px; text-align:center; margin:0; }
-    .modal-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:16px; }
-    .toast { position:fixed; left:50%; bottom:20px; transform:translate(-50%,20px); opacity:0; pointer-events:none; background:#1d1d1d; color:#fff; padding:12px 17px; border-radius:99px; font-size:13px; font-weight:800; z-index:100; transition:.25s; box-shadow:0 8px 20px rgba(0,0,0,.2); }
-    .toast.show { opacity:1; transform:translate(-50%,0); }
-    .footer-note { text-align:center; color:#858075; font-size:11px; padding:22px 0 10px; }
-    .hidden { display:none !important; }
-
-    .toolbar-right { display:flex; align-items:center; gap:12px; }
-    .export-button { white-space:nowrap; font-size:12px; border-color:#cfc5b3; }
-    .book-spread { perspective:1800px; transform-style:preserve-3d; }
-    .page-turn-leaf {
-      position:absolute; z-index:12; top:0; right:0; bottom:0; width:50%;
-      transform-origin:left center; transform:rotateY(0deg); transform-style:preserve-3d;
-      visibility:hidden; pointer-events:none; background:var(--paper);
-    }
-    .page-turn-leaf:before, .page-turn-leaf:after {
-      content:""; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-      backface-visibility:hidden; border:1px solid #e1d9cc;
-      background-color:#f8f4eb;
-      background-image:radial-gradient(rgba(180,165,140,.18) .5px, transparent .5px);
-      background-size:8px 8px; box-shadow:0 4px 16px rgba(36,27,17,.12);
-    }
-    .page-turn-leaf:before { content:"✂  UM CLICK POR DIA"; color:var(--blue); font-size:clamp(11px,1.5vw,18px); font-weight:1000; letter-spacing:.12em; }
-    .page-turn-leaf:after { content:"2027  ✦"; transform:rotateY(180deg); color:var(--orange); font-family:Georgia,serif; font-size:28px; font-style:italic; }
-    .page-turn-leaf span, .page-turn-leaf b { display:none; }
-    .book-spread.turning-forward .page-turn-leaf { visibility:visible; animation:pageFlipForward .72s cubic-bezier(.55,.08,.25,1) forwards; }
-    .book-spread.turning-back .page-turn-leaf { visibility:visible; animation:pageFlipBack .72s cubic-bezier(.55,.08,.25,1) forwards; }
-    @keyframes pageFlipForward { 0% { transform:rotateY(0deg); box-shadow:0 0 0 rgba(0,0,0,0); } 45% { box-shadow:-18px 8px 28px rgba(0,0,0,.18); } 100% { transform:rotateY(-180deg); box-shadow:0 0 0 rgba(0,0,0,0); } }
-    @keyframes pageFlipBack { 0% { transform:rotateY(180deg); box-shadow:0 0 0 rgba(0,0,0,0); } 55% { box-shadow:18px 8px 28px rgba(0,0,0,.18); } 100% { transform:rotateY(0deg); box-shadow:0 0 0 rgba(0,0,0,0); } }
-    .cover.opening { animation:coverOpening .58s ease-in forwards; transform-origin:left center; }
-    @keyframes coverOpening { to { opacity:.2; transform:perspective(1200px) rotateY(-78deg) scale(.94); } }
-    .day-cell.holiday { background:#fff4e5; border-color:#e9a45e; }
-    .day-cell.facultative { background:#edf3ff; border-color:#9db8e4; }
-    .day-cell .holiday-dot { position:absolute; left:5px; bottom:4px; width:6px; height:6px; border-radius:50%; background:#e58a33; }
-    .day-cell .holiday-dot.facultative { background:#477ac7; }
-    .legend-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; vertical-align:1px; }
-    .done-legend { background:var(--green); }
-    .holiday-legend { background:#e58a33; }
-    .facultative-legend { background:#477ac7; }
-    .calendar-location { margin-top:7px; color:#999184; font-size:10px; text-align:right; }
-    .holiday-banner { margin:10px 0 0; padding:7px 9px; border-radius:7px; background:#fff1dc; color:#93531b; font-size:11px; line-height:1.35; font-weight:900; }
-    .holiday-banner.facultative { background:#eaf1ff; color:#315c9e; }
-    .date-controls button:disabled { opacity:.28; cursor:not-allowed; }
-    @media (prefers-reduced-motion:reduce) {
-      *, *:before, *:after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
-    }
-
-    @media (max-width:900px) {
-      .book-spread { grid-template-columns:1fr; }
-      .book-spread:after { display:none; }
-    .page-turn-leaf { width:100%; left:0; right:0; transform-origin:left center; }
-      .page-turn-leaf { width:100%; }
-      .page { min-height:auto; padding:24px 22px; }
-      .page.left { border-right:0; border-bottom:1px solid rgba(130,115,90,.15); }
-      .special-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
-    @media (max-width:560px) {
-      .app-shell { padding:12px; }
-      .topbar { align-items:flex-start; }
-      .brand { font-size:15px; }
-      .top-actions { gap:5px; }
-      .year-select { padding:9px 8px; max-width:90px; }
-      .icon-button { width:38px; height:38px; }
-      .cover { min-height:610px; padding:26px 22px; }
-      .cover-brand { margin-bottom:28px; }
-      .cover-title { font-size:69px; }
-      .cover-illustration { height:130px; }
-      .book-toolbar { align-items:flex-start; }
-      .toolbar-right { width:100%; flex-wrap:wrap; }
-      .progress-wrap { width:100%; }
-      .progress-track { flex:1; }
-      .export-button { width:100%; }
-      .month-heading { font-size:23px; }
-      .day-cell { padding:2px; }
-      .day-cell .day-num { font-size:8px; top:3px; left:3px; }
-      .day-cell img { width:80%; height:60%; }
-      .special-grid { grid-template-columns:1fr; }
-      .wide-page { padding:22px 17px; }
-      .crop-modal { padding:16px; }
-      .modal-head h2 { font-size:23px; }
-    }
-    /* UM CLICK POR DIA: calendário de mesa e compartilhamento */
-    .brand-mark { background:var(--orange); box-shadow:3px 3px 0 var(--blue); font-size:20px; }
-    .book-toolbar { align-items:center; }
-    .book-spread { display:block; width:min(980px,100%); margin:0 auto; border-radius:12px; overflow:hidden; background:var(--paper); }
-    .book-spread:after { display:none; }
-    .book-spread .page { min-height:0; }
-    .book-spread .page.left { display:block; border:0; }
-    .book-spread .page.right { display:none; border:0; }
-    .book-spread.day-open .page.left { display:none; }
-    .book-spread.day-open .page.right { display:block; }
-    .month-page { min-height:720px !important; padding:58px clamp(18px,4vw,56px) 30px !important; position:relative; overflow:hidden; }
-    .month-page:before { content:""; position:absolute; left:0; right:0; top:0; height:30px; background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(42,37,30,.22) 18px 20px,transparent 20px 36px); opacity:.42; pointer-events:none; }
-    .calendar-binding { position:absolute; top:8px; left:22px; right:22px; height:18px; display:flex; justify-content:space-around; pointer-events:none; }
-    .calendar-binding span { width:17px; height:24px; border:3px solid #8b857b; border-bottom:0; border-radius:12px 12px 0 0; background:linear-gradient(90deg,#b5afa5,#f8f4eb,#777168); box-shadow:1px 0 2px #0002; }
-    .month-controls { margin:0 0 9px; }
-    .month-heading { font-family:Georgia,serif; font-size:clamp(34px,5vw,54px); letter-spacing:-.06em; margin:0; color:var(--blue); }
-    .month-sub { margin:2px 0 14px; font-size:14px; }
-    .month-progress { display:flex; gap:12px; align-items:center; color:var(--muted); font-size:11px; font-weight:800; margin:0 0 10px; }
-    .month-progress-track { height:6px; flex:1; max-width:190px; border-radius:20px; background:#dfd8cb; overflow:hidden; }
-    .month-progress-track div { height:100%; width:0; border-radius:20px; background:var(--orange); transition:width .25s ease; }
-    .month-grid { gap:8px; }
-    .weekday { font-size:11px; padding:8px 0; }
-    .day-cell { aspect-ratio:1.08; min-height:74px; padding:6px; border-radius:7px; background:rgba(255,255,255,.75); }
-    .day-cell .day-num { top:7px; left:7px; font-size:12px; z-index:1; }
-    .day-cell img { width:68%; height:66%; position:absolute; right:4px; bottom:3px; object-fit:contain; }
-    .day-cell .done-dot { right:7px; top:7px; }
-    .calendar-legend { justify-content:flex-start; flex-wrap:wrap; gap:14px; margin-top:13px; font-size:11px; }
-    .daily-page { min-height:720px !important; padding:34px clamp(20px,5vw,70px) 28px !important; }
-    .daily-topline { margin-bottom:14px; }
-    .back-calendar-button { font-size:11px; padding:8px 12px; }
-    .daily-date-controls { justify-content:flex-end; margin:10px 0 0; }
-    .today-card { margin-top:8px; }
-    .challenge-title { font-family:Georgia,serif; font-weight:700; }
-    .stamp-area { min-height:250px; }
-    .toolbar-right { flex-wrap:wrap; }
-    .share-actions { display:flex; gap:8px; flex-wrap:wrap; }
-    .share-actions button { font-size:11px; padding:10px 12px; white-space:nowrap; }
-    .share-modal { width:min(700px,100%); }
-    .share-options { display:grid; gap:9px; margin:14px 0; }
-    .share-options label { font-weight:900; font-size:12px; color:#514d46; }
-    .share-options select { border:1px solid var(--line); border-radius:9px; background:#fff; padding:11px; width:100%; }
-    .share-checkbox { display:flex; align-items:center; gap:9px; font-weight:700 !important; }
-    .share-checkbox input { accent-color:var(--blue); width:17px; height:17px; }
-    .share-preview-wrap { display:grid; place-items:center; max-height:45vh; overflow:auto; background:#e7e0d3; border-radius:12px; padding:10px; }
-    .share-preview-wrap img { display:block; max-width:min(100%,260px); max-height:42vh; object-fit:contain; box-shadow:0 5px 20px #0002; }
-    .share-status { color:var(--muted); font-size:12px; margin:10px 0 0; }
-    .modal-actions button:disabled { opacity:.4; cursor:not-allowed; }
-    .special-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .special-card { min-height:250px; display:flex; flex-direction:column; gap:10px; }
-    .theme-prompts { margin:0; padding-left:18px; color:var(--muted); font-size:12px; line-height:1.55; }
-    .theme-photos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:5px 0; }
-    .theme-photos img { width:100%; aspect-ratio:1; object-fit:contain; clip-path:url(#postageClipPath); -webkit-clip-path:url(#postageClipPath); filter:drop-shadow(0 2px 3px #0002); }
-    .theme-note { width:100%; min-height:58px; padding:9px; border:1px solid #e2daca; border-radius:8px; resize:vertical; font-size:12px; background:#fff; }
-    .theme-actions { display:flex; gap:8px; margin-top:auto; }
-    .theme-actions button { font-size:11px; padding:9px 12px; }
-    @media (max-width:900px) {
-      .book-spread { grid-template-columns:1fr; }
-      .book-spread .page { border:0 !important; }
-      .month-page { min-height:0 !important; padding:54px 20px 24px !important; }
-      .daily-page { min-height:0 !important; padding:25px 20px !important; }
-      .day-cell { min-height:58px; }
-      .special-grid { grid-template-columns:1fr; }
-      .page-turn-leaf { width:100%; }
-    }
-    @media (max-width:560px) {
-      .app-shell { padding:10px; }
-      .topbar { align-items:center; }
-      .brand { font-size:14px; gap:8px; }
-      .brand-mark { width:34px; height:34px; }
-      .book-toolbar { gap:10px; }
-      .book-tabs { width:100%; }
-      .tab-button { flex:1; padding:9px 8px; font-size:11px; }
-      .toolbar-right { width:100%; }
-      .progress-wrap { width:100%; }
-      .share-actions { width:100%; }
-      .share-actions button { flex:1; font-size:10px; padding:9px 7px; }
-      .export-button { width:100%; }
-      .month-page { padding:51px 12px 20px !important; }
-      .month-heading { font-size:34px; }
-      .month-grid { gap:4px; }
-      .weekday { font-size:9px; padding:5px 0; }
-      .day-cell { min-height:0; aspect-ratio:.82; padding:3px; border-radius:5px; }
-      .day-cell .day-num { font-size:10px; top:4px; left:5px; }
-      .day-cell img { width:77%; height:58%; right:1px; bottom:1px; }
-      .calendar-legend { gap:9px; font-size:9px; }
-      .month-progress { font-size:10px; }
-      .daily-page { padding:22px 14px !important; }
-      .daily-topline { display:flex; flex-direction:column; align-items:stretch; }
-      .daily-date-controls { justify-content:space-between; }
-      .back-calendar-button { width:100%; }
-      .stamp-area { min-height:210px; }
-      .entry-actions .primary-button { flex:1; }
-      .share-modal .modal-actions { display:grid; grid-template-columns:1fr 1fr; }
-      .share-modal .modal-actions button { font-size:10px; padding:10px 6px; }
-      .share-preview-wrap img { max-width:210px; }
-      .theme-photos { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e6">
+<meta name="description" content="365 dias para guardar o que importa. Um álbum fotográfico em formato de calendário de mesa.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>UM CLICK POR DIA • Álbum 2027</title>
+<style>
+:root{--paper:#fbf8f0;--paper2:#f2ecdf;--ink:#242b32;--muted:#817d72;--blue:#164c9b;--blue2:#2868b7;--orange:#e98540;--pink:#df9c9f;--line:#ded6c8;--green:#37775b;--shadow:0 18px 48px rgba(48,42,31,.13)}
+*{box-sizing:border-box}html{min-height:100%;background:#e9e3d8}body{margin:0;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(145deg,#eee9df,#e6dfd2);min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}.hidden{display:none!important}.app-shell{max-width:1240px;margin:0 auto;padding:16px 22px 28px}.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:.08em;font-size:15px;color:var(--blue)}.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--blue);color:white;display:grid;place-items:center;font-size:22px;box-shadow:0 5px 12px #164c9b35}.top-actions{display:flex;align-items:center;gap:8px}.icon-button,.soft-button,.primary-button,.secondary-button{border:0;border-radius:11px;padding:11px 15px;font-weight:850}.icon-button{width:42px;height:42px;padding:0;background:#fffdf8;border:1px solid var(--line);color:var(--blue);font-size:19px}.soft-button,.secondary-button{background:#fffdf8;color:var(--blue);border:1px solid var(--line)}.primary-button{background:var(--blue);color:white;box-shadow:0 5px 12px #164c9b28}.primary-button:active,.secondary-button:active,.soft-button:active{transform:translateY(1px)}.cover-screen{min-height:calc(100svh - 125px);display:grid;place-items:center;padding:20px 0}.cover{position:relative;overflow:hidden;width:min(100%,820px);min-height:540px;border-radius:10px;background:var(--paper);box-shadow:var(--shadow);padding:48px clamp(24px,7vw,76px);display:flex;flex-direction:column;justify-content:center;border:1px solid #fff}.cover:before,.cover:after{content:"";position:absolute;border-radius:50%;pointer-events:none}.cover:before{width:370px;height:370px;background:#f4c56d;right:-120px;top:-135px}.cover:after{width:250px;height:250px;background:#d9959a;left:-100px;bottom:-120px}.cover-mark{position:relative;z-index:1;color:var(--blue);font-size:13px;font-weight:950;letter-spacing:.2em}.cover-kicker{position:relative;z-index:1;margin-top:48px;color:var(--orange);font-weight:950;letter-spacing:.24em;font-size:13px}.cover h1{position:relative;z-index:1;font-size:clamp(40px,8vw,78px);line-height:.94;letter-spacing:-.065em;margin:15px 0;color:var(--ink);max-width:620px}.cover h1 span{color:var(--blue)}.cover-sub{position:relative;z-index:1;color:var(--muted);font-weight:850;letter-spacing:.14em;font-size:12px;margin:10px 0 30px}.cover-stamps{position:relative;z-index:1;display:flex;gap:12px;align-items:center;margin-bottom:30px}.cover-stamp{width:84px;height:84px;padding:9px;background:white;clip-path:polygon(0 6%,6% 6%,6% 0,18% 0,18% 6%,30% 6%,30% 0,42% 0,42% 6%,54% 6%,54% 0,66% 0,66% 6%,78% 6%,78% 0,90% 0,90% 6%,100% 6%,100% 18%,94% 18%,94% 30%,100% 30%,100% 42%,94% 42%,94% 54%,100% 54%,100% 66%,94% 66%,94% 78%,100% 78%,100% 90%,94% 90%,94% 100%,82% 100%,82% 94%,70% 94%,70% 100%,58% 100%,58% 94%,46% 94%,46% 100%,34% 100%,34% 94%,22% 94%,22% 100%,10% 100%,10% 94%,0 94%,0 82%,6% 82%,6% 70%,0 70%,0 58%,6% 58%,6% 46%,0 46%,0 34%,6% 34%,6% 22%,0 22%)}.cover-stamp:nth-child(2){transform:rotate(5deg);background:#fff3e6}.cover-stamp:nth-child(3){transform:rotate(-5deg);background:#edf2f8}.cover-year{position:absolute;z-index:1;right:50px;bottom:40px;font-size:34px;font-weight:950;color:var(--blue)}.cover .primary-button{position:relative;z-index:1;align-self:flex-start;padding:14px 22px;letter-spacing:.06em}.cover-note{position:relative;z-index:1;color:var(--muted);font-size:12px;margin-top:14px}.app-screen{display:none}.app-screen.active{display:block}.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:8px 0 17px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-radius:10px;font-weight:850}.tab.active{background:var(--blue);color:#fff}.progress-panel{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:800}.progress-track{width:115px;height:7px;border-radius:20px;background:#ddd5c7;overflow:hidden}.progress-fill{height:100%;background:var(--green);width:0;border-radius:20px}.calendar-page{background:var(--paper);border:1px solid #fff;border-radius:9px;box-shadow:var(--shadow);max-width:1080px;margin:0 auto;padding:clamp(16px,3vw,34px);position:relative;transform-origin:left center}.calendar-page.turning{animation:pageFlip .52s ease}.calendar-page:before{content:"";position:absolute;inset:8px;border:1px solid #eae3d6;pointer-events:none;border-radius:5px}.calendar-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;position:relative}.calendar-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:20px 0 15px;position:relative}.calendar-heading h1{font-size:clamp(34px,6vw,58px);line-height:.95;letter-spacing:-.055em;color:var(--blue);margin:0;text-transform:uppercase}.calendar-heading p{margin:8px 0 0;color:var(--muted);font-size:13px}.month-controls{display:flex;align-items:center;gap:8px}.month-controls button{border:1px solid var(--line);background:white;border-radius:9px;width:38px;height:38px;color:var(--blue);font-size:20px}.month-controls strong{min-width:60px;text-align:center;font-size:13px;color:var(--muted)}.weekday-row,.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;position:relative}.weekday-row{margin:18px 0 7px}.weekday{text-align:center;color:var(--muted);font-weight:900;font-size:10px;letter-spacing:.08em;padding:8px 2px}.month-grid{grid-auto-rows:minmax(104px,1fr)}.day-cell{position:relative;min-width:0;border:1px solid var(--line);background:#fffdf8;border-radius:6px;padding:7px 6px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s}.day-cell:hover{border-color:var(--blue2);transform:translateY(-2px);box-shadow:0 5px 12px #164c9b16}.day-cell.empty{background:transparent;border:1px dashed #e9e1d4;cursor:default}.day-cell.has-photo{background:#fff}.day-number{align-self:flex-start;font-weight:900;font-size:12px;color:#706b60}.day-cell.has-photo .day-number{color:var(--blue)}.day-cell img{width:min(68px,82%);height:64px;object-fit:contain;filter:drop-shadow(0 3px 3px #41372825);margin:auto}.day-caption{font-size:9px;line-height:1.15;color:var(--muted);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.holiday-mark{position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--orange)}.holiday-mark.facultative{background:#b08b43}.day-cell.selected{outline:2px solid var(--blue2);outline-offset:1px}.calendar-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;position:relative}.month-progress{display:flex;gap:10px;align-items:center}.month-progress .progress-track{width:90px}.calendar-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0;position:relative}.calendar-actions button{font-size:12px}.year-share{background:#eaf0f7;color:var(--blue);border:1px solid #cdd9e8}.day-view,.panel-view{max-width:1080px;margin:0 auto;background:var(--paper);border:1px solid white;border-radius:9px;box-shadow:var(--shadow);padding:clamp(18px,4vw,42px);position:relative}.day-view.entering{animation:pageFlip .42s ease}.day-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:20px}.day-date-kicker{font-size:11px;font-weight:950;letter-spacing:.16em;color:var(--orange)}.day-head h2{margin:5px 0 0;font-size:clamp(26px,5vw,42px);color:var(--blue);letter-spacing:-.04em}.day-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.8fr);gap:30px;align-items:center}.day-photo-area{min-height:340px;background:#f2ecdf;border:1px dashed #cfc4b1;border-radius:8px;display:grid;place-items:center;padding:22px}.stamp-large{width:min(100%,360px);height:360px;object-fit:contain;filter:drop-shadow(0 9px 10px #3b332722)}.photo-placeholder{text-align:center;color:var(--muted);font-size:13px;line-height:1.5}.photo-placeholder span{display:block;color:var(--orange);font-size:42px;margin-bottom:8px}.day-form h3{margin:0 0 8px;font-size:21px}.day-form p{color:var(--muted);line-height:1.5;font-size:13px}.day-form textarea,.theme-note,.free-note{width:100%;min-height:125px;padding:13px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;resize:vertical;color:var(--ink);line-height:1.5}.day-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.day-nav{display:flex;gap:8px}.holiday-label{display:inline-flex;background:#f5e7d9;color:#8b572d;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800;margin:7px 0}.panel-view h2{font-size:clamp(27px,5vw,40px);color:var(--blue);margin:8px 0}.panel-view>p{color:var(--muted);line-height:1.55;max-width:700px}.themes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}.theme-page,.free-card{background:#fffdf8;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 5px 18px #342d2110}.theme-page h3{margin:0;color:var(--blue);font-size:22px}.theme-page p{color:var(--muted);font-size:12px;line-height:1.4}.theme-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}.theme-slot{aspect-ratio:1;border:1px dashed #cfc4b1;border-radius:6px;background:#f4efe5;display:grid;place-items:center;position:relative;overflow:hidden;padding:5px}.theme-slot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #30291d2a)}.theme-slot span{font-size:22px;color:var(--orange)}.theme-slot small{font-size:9px;color:var(--muted)}.theme-slot .remove-slot{position:absolute;top:3px;right:3px;border:0;background:#fffdf0;color:#9c483d;border-radius:20px;width:23px;height:23px;font-size:14px}.theme-note{margin-top:12px;min-height:75px}.free-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.free-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.free-photos img{width:100%;aspect-ratio:1;object-fit:contain;background:#f1ece2}.modal-backdrop{position:fixed;inset:0;background:#222a32a8;display:none;place-items:center;padding:18px;z-index:50}.modal-backdrop.open{display:grid}.modal{background:var(--paper);border-radius:12px;padding:23px;width:min(100%,520px);max-height:90svh;overflow:auto;box-shadow:0 22px 70px #0004}.modal h2{margin:0 0 8px;color:var(--blue)}.modal p{font-size:13px;color:var(--muted);line-height:1.5}.modal-field{display:grid;gap:7px;margin:15px 0}.modal-field label{font-size:12px;color:var(--muted);font-weight:900}.modal-field select{border:1px solid var(--line);border-radius:8px;background:white;padding:11px}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.crop-modal{background:var(--paper);border-radius:12px;padding:20px;width:min(100%,560px);max-height:94svh;overflow:auto}.modal-head{display:flex;justify-content:space-between;gap:15px;align-items:start}.modal-head h2{margin:0;color:var(--blue);font-size:21px}.modal-head p{font-size:12px;color:var(--muted);line-height:1.4}.crop-stage{width:min(100%,440px);margin:8px auto}.crop-stage canvas{width:100%;height:auto;touch-action:none;display:block}.crop-controls{margin:12px auto;width:min(100%,400px)}.crop-controls label{display:flex;justify-content:space-between;font-size:12px;font-weight:800}.crop-controls input{width:100%}.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2a34;color:white;border-radius:9px;padding:12px 17px;font-size:13px;z-index:90;max-width:90vw;text-align:center;box-shadow:0 5px 18px #0003}.footer-note{text-align:center;color:#827d72;font-size:11px;padding:16px}.file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}@keyframes pageFlip{0%{transform:perspective(1200px) rotateY(0);opacity:1}45%{transform:perspective(1200px) rotateY(-9deg);opacity:.7}100%{transform:perspective(1200px) rotateY(0);opacity:1}}
+@media(max-width:760px){.app-shell{padding:8px 10px 22px}.topbar{height:54px}.brand{font-size:11px;letter-spacing:.055em;gap:7px}.brand-mark{width:32px;height:32px}.toolbar{align-items:flex-start}.progress-panel{width:100%;justify-content:flex-start}.calendar-page{padding:13px 10px 12px}.calendar-heading{align-items:start;flex-direction:column;margin:15px 0 8px}.calendar-heading h1{font-size:37px}.month-controls{position:absolute;right:0;top:0}.weekday-row,.month-grid{gap:3px}.weekday{font-size:8px;padding:6px 0}.month-grid{grid-auto-rows:minmax(76px,1fr)}.day-cell{padding:5px 2px;gap:2px;border-radius:4px}.day-number{font-size:10px}.day-cell img{width:88%;height:43px}.day-caption{font-size:8px;-webkit-line-clamp:1}.calendar-footer{font-size:9px;flex-wrap:wrap}.calendar-actions button{flex:1 1 45%;padding:10px 8px}.day-layout{grid-template-columns:1fr;gap:15px}.day-photo-area{min-height:260px}.stamp-large{height:270px}.day-view,.panel-view{padding:17px}.day-head{align-items:start;flex-direction:column}.themes-grid,.free-grid{grid-template-columns:1fr}.theme-slots{gap:6px}.theme-slot{min-height:85px}.cover{min-height:560px;padding:34px 24px}.cover-year{right:24px;bottom:25px}.cover-stamp{width:64px;height:64px}.top-actions .soft-button{padding:9px;font-size:11px}}
+@media(max-width:390px){.month-grid{grid-auto-rows:minmax(68px,1fr)}.day-cell img{height:36px}.calendar-heading h1{font-size:32px}.month-controls button{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><clipPath id="postageClipPath" clipPathUnits="objectBoundingBox"><path d="M 0 0 L 0.0200 0 A 0.0400 0.0400 0 0 0 0.1000 0 L 0.1300 0 A 0.0400 0.0400 0 0 0 0.2100 0 L 0.2400 0 A 0.0400 0.0400 0 0 0 0.3200 0 L 0.3500 0 A 0.0400 0.0400 0 0 0 0.4300 0 L 0.4600 0 A 0.0400 0.0400 0 0 0 0.5400 0 L 0.5700 0 A 0.0400 0.0400 0 0 0 0.6500 0 L 0.6800 0 A 0.0400 0.0400 0 0 0 0.7600 0 L 0.7900 0 A 0.0400 0.0400 0 0 0 0.8700 0 L 0.9000 0 A 0.0400 0.0400 0 0 0 0.9800 0 L 1 0 L 1 0.0200 A 0.0400 0.0400 0 0 0 1 0.1000 L 1 0.1300 A 0.0400 0.0400 0 0 0 1 0.2100 L 1 0.2400 A 0.0400 0.0400 0 0 0 1 0.3200 L 1 0.3500 A 0.0400 0.0400 0 0 0 1 0.4300 L 1 0.4600 A 0.0400 0.0400 0 0 0 1 0.5400 L 1 0.5700 A 0.0400 0.0400 0 0 0 1 0.6500 L 1 0.6800 A 0.0400 0.0400 0 0 0 1 0.7600 L 1 0.7900 A 0.0400 0.0400 0 0 0 1 0.8700 L 1 0.9000 A 0.0400 0.0400 0 0 0 1 0.9800 L 1 1 L 0.9800 1 A 0.0400 0.0400 0 0 0 0.9000 1 L 0.8700 1 A 0.0400 0.0400 0 0 0 0.7900 1 L 0.7600 1 A 0.0400 0.0400 0 0 0 0.6800 1 L 0.6500 1 A 0.0400 0.0400 0 0 0 0.5700 1 L 0.5400 1 A 0.0400 0.0400 0 0 0 0.4600 1 L 0.4300 1 A 0.0400 0.0400 0 0 0 0.3500 1 L 0.3200 1 A 0.0400 0.0400 0 0 0 0.2400 1 L 0.2100 1 A 0.0400 0.0400 0 0 0 0.1300 1 L 0.1000 1 A 0.0400 0.0400 0 0 0 0.0200 1 L 0 1 L 0 0.9800 A 0.0400 0.0400 0 0 0 0 0.9000 L 0 0.8700 A 0.0400 0.0400 0 0 0 0 0.7900 L 0 0.7600 A 0.0400 0.0400 0 0 0 0 0.6800 L 0 0.6500 A 0.0400 0.0400 0 0 0 0 0.5700 L 0 0.5400 A 0.0400 0.0400 0 0 0 0 0.4600 L 0 0.4300 A 0.0400 0.0400 0 0 0 0 0.3500 L 0 0.3200 A 0.0400 0.0400 0 0 0 0 0.2400 L 0 0.2100 A 0.0400 0.0400 0 0 0 0 0.1300 L 0 0.1000 A 0.0400 0.0400 0 0 0 0 0.0200 Z"/></clipPath></defs></svg>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand"><div class="brand-mark">●</div><span>UM CLICK POR DIA</span></div>
-      <div class="top-actions">
-        <select id="yearSelect" class="year-select" aria-label="Ano do livro"></select>
-        <button class="icon-button" id="backupBtn" title="Fazer backup" aria-label="Fazer backup">↧</button>
-        <button class="icon-button" id="restoreBtn" title="Restaurar backup" aria-label="Restaurar backup">↥</button>
-        <input id="restoreInput" type="file" accept="application/json" class="hidden">
-      </div>
-    </header>
+<div class="app-shell">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">✦</div><span>UM CLICK POR DIA</span></div>
+  <div class="top-actions">
+    <button class="icon-button" id="backupBtn" title="Fazer backup" aria-label="Fazer backup">↧</button>
+    <button class="icon-button" id="restoreBtn" title="Restaurar backup" aria-label="Restaurar backup">↥</button>
+    <input id="restoreInput" class="file-input" type="file" accept="application/json">
+  </div>
+</header>
 
-    <main>
-      <section id="coverScreen" class="screen active">
-        <div class="cover-stage">
-          <div class="cover">
-            <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span><span class="shape s4"></span>
-            <div class="cover-content">
-              <div class="cover-brand">UM <span>CLICK</span> POR DIA</div>
-              <div class="cover-kicker">365 DIAS DE MEMÓRIAS</div>
-              <h1 class="cover-title">UM <span class="blue">CLICK</span> POR DIA</h1>
-              <div class="cover-subtitle">UM REGISTRO. UMA MEMÓRIA.</div>
-              <div class="cover-illustration">
-                <span class="doodle-person">♟</span>
-                <div class="stamp-mini">☺</div>
-                <span class="doodle-person">✎</span>
-              </div>
-              <div class="cover-note">TRANSFORME PEQUENOS INSTANTES EM MEMÓRIAS ★</div>
-              <div class="cover-footer">
-                <small>OBSERVE • FOTOGRAFE • GUARDE</small>
-                <button class="primary-button" id="openBookBtn">ABRIR MEU CALENDÁRIO →</button>
-                <small>365 DIAS PARA CONTAR A SUA HISTÓRIA</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+<section id="coverScreen" class="cover-screen">
+  <div class="cover">
+    <div class="cover-mark">UM ÁLBUM • UM ANO • MUITAS HISTÓRIAS</div>
+    <div class="cover-kicker">365 DIAS DE POSSIBILIDADES</div>
+    <h1>UM <span>CLICK</span><br>POR DIA</h1>
+    <div class="cover-sub">UM CALENDÁRIO DE MESA PARA A SUA VIDA</div>
+    <div class="cover-stamps"><div class="cover-stamp">✦</div><div class="cover-stamp">2027</div><div class="cover-stamp">♥</div></div>
+    <button class="primary-button" id="openBookBtn">ABRIR MEU ÁLBUM →</button>
+    <div class="cover-note">Registre o que merece ser lembrado. Nos seus dias, do seu jeito.</div>
+    <div class="cover-year">2027</div>
+  </div>
+</section>
 
-      <section id="bookScreen" class="screen">
-        <div class="book-toolbar">
-          <nav class="book-tabs" aria-label="Seções do álbum">
-            <button class="tab-button active" data-view="book">Calendário</button>
-            <button class="tab-button" data-view="special">Páginas temáticas</button>
-            <button class="tab-button" data-view="free">Coleções extras</button>
-                    </nav>
-          <div class="toolbar-right">
-            <div class="progress-wrap">
-              <span class="progress-label" id="progressText">0 de 365 dias registrados</span>
-              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-              <strong id="progressPercent">0%</strong>
-            </div>
-            <div class="share-actions">
-              <button class="secondary-button" id="shareMonthBtn" title="Compartilhar o calendário deste mês">↗ COMPARTILHAR MÊS</button>
-              <button class="secondary-button hidden" id="shareYearBtn" title="Compartilhar o calendário completo de 2027">✦ MEU ANO EM IMAGENS</button>
-            </div>
-            <button class="secondary-button export-button" id="exportPdfBtn" title="Exportar o álbum completo em PDF">⇩ EXPORTAR PDF</button>
-          </div>
-        </div>
-
-        <div id="bookView" class="book-spread">
-          <section class="page left month-page">
-            <div class="calendar-binding" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            <div class="page-header"><span class="page-eyebrow">Seu calendário de memórias</span><span class="page-number" id="leftPageYear">2027</span></div>
-            <div class="date-controls month-controls">
-              <button id="prevMonthBtn" aria-label="Mês anterior">←</button>
-              <span class="date-label" id="monthLabel">JANEIRO</span>
-              <button id="nextMonthBtn" aria-label="Próximo mês">→</button>
-            </div>
-            <h2 class="month-heading" id="monthHeading">JANEIRO</h2>
-            <p class="month-sub" id="monthSub">Um mês de novas histórias.</p>
-            <div class="month-progress">
-              <span id="monthProgressText">0 dias registrados neste mês</span>
-              <div class="month-progress-track"><div id="monthProgressFill"></div></div>
-            </div>
-            <div class="month-grid" id="monthGrid"></div>
-            <div class="calendar-legend">
-              <span><i class="legend-dot done-legend"></i>Com foto</span>
-              <span><i class="legend-dot holiday-legend"></i>Feriado</span>
-              <span><i class="legend-dot facultative-legend"></i>Ponto facultativo</span>
-            </div>
-            <div class="calendar-location">Calendário oficial: Brasil + Rio de Janeiro/RJ</div>
-            <div class="page-footer"><span>Um click de cada vez</span><span>2027</span></div>
-          </section>
-          <section class="page right daily-page">
-            <div class="page-header"><span class="page-eyebrow">Uma memória por dia</span><span class="page-number" id="rightPageNumber">01</span></div>
-            <div class="daily-topline">
-              <button class="secondary-button back-calendar-button" id="backToCalendarBtn">← VOLTAR AO CALENDÁRIO</button>
-              <div class="date-controls daily-date-controls">
-                <button id="prevDayBtn" aria-label="Dia anterior">←</button>
-                <span class="date-label" id="selectedDateLabel">1 DE JANEIRO</span>
-                <button id="nextDayBtn" aria-label="Próximo dia">→</button>
-              </div>
-            </div>
-            <div class="today-card">
-              <span class="day-stamp-label" id="dayLabel">REGISTRO 001 / 365</span>
-              <h2 class="challenge-title" id="challengeText">O que merece ser lembrado?</h2>
-              <p class="challenge-hint" id="challengeHint">Uma cena, uma pessoa, uma descoberta ou um detalhe que fez este dia valer a pena. Não há tema obrigatório: escolha o que importa para você.</p>
-              <p class="holiday-banner hidden" id="dateHoliday"></p>
-            </div>
-            <div class="stamp-area" id="stampArea">
-              <div class="stamp-placeholder" id="stampPlaceholder"><span class="plus">＋</span><strong>Guarde uma lembrança deste dia</strong><span style="font-size:12px;margin-top:7px">Escolha uma fotografia, ajuste o enquadramento e cole no calendário.</span></div>
-              <img id="stampImage" class="stamp-image hidden" alt="Recorte colado no dia">
-            </div>
-            <div class="stamp-meta"><span id="photoMeta">Ainda sem fotografia</span><span>✦ moldura de selo postal</span></div>
-            <textarea id="dayNote" class="day-note" placeholder="Por que este momento merece ser lembrado?"></textarea>
-            <div class="entry-actions">
-              <button class="primary-button" id="addPhotoBtn">＋ ADICIONAR FOTOGRAFIA</button>
-              <button class="secondary-button" id="removePhotoBtn">Retirar imagem</button>
-            </div>
-            <div class="page-footer"><span>Pequenos instantes, grandes lembranças</span><span id="rightPageYear">2027</span></div>
-          </section>
-          <div class="page-turn-leaf" id="pageTurnLeaf" aria-hidden="true"><span>UM CLICK POR DIA</span><b>2027</b></div>
-        </div>
-
-        <section id="specialView" class="wide-page hidden">
-          <div class="page-header"><span class="page-eyebrow">Convites para olhar de outro jeito</span><span class="page-number">✦ 02</span></div>
-          <h2 class="section-heading">PÁGINAS <span class="blue">TEMÁTICAS</span></h2>
-          <p class="section-intro">O calendário diário é totalmente livre. Estas duas páginas são convites opcionais para reunir imagens em torno de assuntos especiais. Preencha quando quiser, sem data marcada.</p>
-          <div class="special-grid" id="specialGrid"></div>
-        </section>
-
-        <section id="freeView" class="wide-page hidden">
-          <div class="page-header"><span class="page-eyebrow">Suas coleções além do calendário</span><span class="page-number">✎</span></div>
-          <h2 class="section-heading">COLEÇÕES <span class="blue">EXTRAS</span></h2>
-          <p class="section-intro">Suas coleções antigas e páginas extras continuam aqui. Crie quantas páginas quiser para viagens, festas e assuntos que merecem um espaço próprio.</p>
-          <div class="free-toolbar"><button class="primary-button" id="newFreePageBtn">＋ NOVA COLEÇÃO</button></div>
-          <div id="freeGrid" class="free-grid"></div>
-        </section>
-      </section>
-    </main>
-    <div class="footer-note">Suas memórias ficam neste dispositivo. Faça backups para não perdê-las.</div>
+<main id="appScreen" class="app-screen">
+  <div class="toolbar">
+    <nav class="tabs" aria-label="Seções do álbum">
+      <button class="tab active" data-view="calendar">Calendário</button>
+      <button class="tab" data-view="themes">Páginas temáticas</button>
+      <button class="tab" data-view="extras">Páginas extras</button>
+    </nav>
+    <div class="progress-panel"><span id="yearProgressText">0 de 365 dias registrados</span><div class="progress-track"><div class="progress-fill" id="yearProgressFill"></div></div><strong id="yearProgressPct">0%</strong></div>
   </div>
 
-  <div class="modal-backdrop" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
-    <div class="crop-modal">
-      <div class="modal-head">
-        <div><h2 id="cropTitle">Fure, recorte e cole</h2><p>Arraste a imagem para ajustar. A foto fica na janela central; as meias-luas recortam o papel ao redor, como em um selo postal.</p></div>
-        <button class="icon-button" id="closeCropBtn" aria-label="Fechar">×</button>
+  <section id="calendarView">
+    <div class="calendar-page" id="calendarPage">
+      <div class="calendar-topline"><span>UM CLICK POR DIA • CALENDÁRIO DE MEMÓRIAS</span><span>2027</span></div>
+      <div class="calendar-heading">
+        <div><h1 id="monthTitle">JANEIRO</h1><p id="monthSubtitle">Um dia de cada vez. Uma lembrança de cada vez.</p></div>
+        <div class="month-controls"><button id="prevMonthBtn" aria-label="Mês anterior">‹</button><strong id="monthCounter">01 / 12</strong><button id="nextMonthBtn" aria-label="Próximo mês">›</button></div>
       </div>
-      <div class="crop-stage"><canvas id="cropCanvas" width="620" height="620"></canvas></div>
-      <div class="crop-controls">
-        <label for="zoomRange"><span>Zoom</span><span id="zoomValue">1,0×</span></label>
-        <input type="range" id="zoomRange" min="1" max="3" step="0.01" value="1">
-      </div>
-      <p class="crop-hint">Dica: no celular, use dois dedos para escolher a área? Nesta versão, arraste com um dedo e ajuste o zoom pela barra.</p>
-      <div class="modal-actions"><button class="secondary-button" id="cancelCropBtn">Cancelar</button><button class="primary-button" id="saveCropBtn">COLAR NO LIVRO ✓</button></div>
-    </div>
-  </div>
-  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
-    <div class="crop-modal share-modal">
-      <div class="modal-head">
-        <div><h2 id="shareTitle">Compartilhe suas memórias</h2><p>Gere uma imagem do mês ou uma retrospectiva visual do ano para enviar aos seus aplicativos.</p></div>
-        <button class="icon-button" id="closeShareBtn" aria-label="Fechar">×</button>
-      </div>
-      <div class="share-options">
-        <label for="shareFormat">Formato da imagem</label>
-        <select id="shareFormat">
-          <option value="calendar">Calendário mensal · 4:5</option>
-          <option value="mosaic">Mosaico de lembranças · 1:1</option>
-          <option value="story">Story vertical · 9:16</option>
-          <option value="year">Retrospectiva 2027 · ano completo</option>
-        </select>
-        <label class="share-checkbox"><input type="checkbox" id="shareCaptions" checked> Incluir pequenas legendas quando couber</label>
-      </div>
-      <div class="share-preview-wrap hidden" id="sharePreviewWrap">
-        <img id="sharePreview" alt="Prévia da imagem de compartilhamento">
-      </div>
-      <p class="share-status" id="shareStatus">Escolha um formato e gere sua imagem.</p>
-      <div class="modal-actions">
-        <button class="secondary-button" id="cancelShareBtn">Fechar</button>
-        <button class="secondary-button" id="downloadShareBtn" disabled>BAIXAR PNG</button>
-        <button class="primary-button" id="generateShareBtn">GERAR IMAGEM</button>
-        <button class="primary-button" id="nativeShareBtn" disabled>↗ COMPARTILHAR</button>
+      <div class="weekday-row"><div class="weekday">DOM</div><div class="weekday">SEG</div><div class="weekday">TER</div><div class="weekday">QUA</div><div class="weekday">QUI</div><div class="weekday">SEX</div><div class="weekday">SÁB</div></div>
+      <div id="monthGrid" class="month-grid"></div>
+      <div class="calendar-footer"><div class="month-progress"><strong id="monthProgressText">0 momentos neste mês</strong><div class="progress-track"><div class="progress-fill" id="monthProgressFill"></div></div></div><span>✦ Toque em um dia para abrir sua lembrança</span></div>
+      <div class="calendar-actions">
+        <button class="primary-button" id="shareMonthBtn">↗ COMPARTILHAR MEU MÊS</button>
+        <button class="secondary-button" id="exportPdfBtn">⇩ EXPORTAR PDF</button>
+        <button class="secondary-button year-share hidden" id="shareYearBtn">✦ COMPARTILHAR MEU ANO</button>
       </div>
     </div>
+  </section>
+
+  <section id="dayView" class="day-view hidden">
+    <div class="day-head">
+      <div><div class="day-date-kicker">UM DIA QUE MERECE SER LEMBRADO</div><h2 id="dayTitle">1 de janeiro de 2027</h2><span id="dayHoliday" class="holiday-label hidden"></span></div>
+      <div class="day-nav"><button class="secondary-button" id="backCalendarBtn">← Calendário</button><button class="icon-button" id="prevDayBtn" aria-label="Dia anterior">‹</button><button class="icon-button" id="nextDayBtn" aria-label="Próximo dia">›</button></div>
+    </div>
+    <div class="day-layout">
+      <div class="day-photo-area" id="dayPhotoArea">
+        <div id="photoPlaceholder" class="photo-placeholder"><span>＋</span>Escolha uma fotografia que represente este dia.</div>
+        <img id="dayPhoto" class="stamp-large hidden" alt="Selo postal da lembrança do dia">
+      </div>
+      <div class="day-form">
+        <h3>O que aconteceu hoje?</h3>
+        <p>Não há tema nem regra. Pode ser um acontecimento, uma pessoa, um lugar, um detalhe ou um instante comum que você queira guardar.</p>
+        <textarea id="dayNote" placeholder="Escreva uma legenda ou conte por que essa imagem importa..."></textarea>
+        <div class="day-actions"><button class="primary-button" id="addPhotoBtn">＋ ADICIONAR FOTOGRAFIA</button><button class="secondary-button hidden" id="removePhotoBtn">Retirar imagem</button></div>
+        <p id="daySaveHint">Sua lembrança fica salva neste aparelho.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="themesView" class="panel-view hidden">
+    <div class="calendar-topline"><span>COLEÇÕES OPCIONAIS</span><span>2 PÁGINAS</span></div>
+    <h2>PÁGINAS TEMÁTICAS</h2>
+    <p>Não têm data certa nem prazo. Preencha quando quiser. Cada coleção tem seis espaços para fotografias com borda de selo postal.</p>
+    <div id="themesGrid" class="themes-grid"></div>
+  </section>
+
+  <section id="extrasView" class="panel-view hidden">
+    <div class="calendar-topline"><span>SUAS COLEÇÕES LIVRES</span><span>SEM REGRAS</span></div>
+    <h2>PÁGINAS EXTRAS</h2>
+    <p>As páginas livres que você já criou continuam aqui. Também pode criar novas coleções para viagens, festas ou qualquer assunto.</p>
+    <button class="primary-button" id="newFreePageBtn">＋ NOVA PÁGINA EXTRA</button>
+    <div id="freeGrid" class="free-grid"></div>
+  </section>
+</main>
+<div class="footer-note">UM CLICK POR DIA • 2027 • Suas memórias ficam neste aparelho. Faça backups regularmente.</div>
+</div>
+
+<div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="modal">
+    <h2 id="shareTitle">Compartilhar meu mês</h2>
+    <p>Crie uma imagem com seus selos postais e envie pelo menu de compartilhamento do celular.</p>
+    <div class="modal-field"><label for="shareFormat">FORMATO DA IMAGEM</label><select id="shareFormat"><option value="calendar">Calendário mensal</option><option value="mosaic">Mosaico de lembranças</option><option value="story">Story / Status vertical</option></select></div>
+    <div class="modal-field"><label for="shareCaptionMode">INFORMAÇÕES NA IMAGEM</label><select id="shareCaptionMode"><option value="dates">Fotografias e datas</option><option value="captions">Fotografias, datas e legendas</option><option value="filled">Somente dias preenchidos</option></select></div>
+    <div class="modal-actions"><button class="secondary-button" id="cancelShareBtn">Cancelar</button><button class="primary-button" id="confirmShareBtn">GERAR E COMPARTILHAR</button></div>
   </div>
-  <input id="photoInput" type="file" accept="image/*" class="hidden">
-  <input id="freePhotoInput" type="file" accept="image/*" multiple class="hidden">
-  <div class="toast" id="toast"></div>
+</div>
+
+<div class="modal-backdrop" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+  <div class="modal">
+    <h2 id="pdfTitle">Exportar o álbum</h2>
+    <p>Escolha como quer guardar ou imprimir suas memórias.</p>
+    <div class="modal-actions"><button class="secondary-button" id="cancelPdfBtn">Cancelar</button><button class="secondary-button" id="pdfCalendarBtn">PDF CALENDÁRIO • 12 MESES</button><button class="primary-button" id="pdfAlbumBtn">PDF ÁLBUM DE MEMÓRIAS</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+  <div class="crop-modal">
+    <div class="modal-head"><div><h2 id="cropTitle">Fure, recorte e cole</h2><p>Arraste a imagem para ajustar. A foto fica na janela central; as meias-luas recortam o papel ao redor, como em um selo postal.</p></div><button class="icon-button" id="closeCropBtn" aria-label="Fechar">×</button></div>
+    <div class="crop-stage"><canvas id="cropCanvas" width="620" height="620"></canvas></div>
+    <div class="crop-controls"><label for="zoomRange"><span>Zoom</span><span id="zoomValue">1,0×</span></label><input type="range" id="zoomRange" min="1" max="3" step="0.01" value="1"></div>
+    <div class="modal-actions"><button class="secondary-button" id="cancelCropBtn">Cancelar</button><button class="primary-button" id="saveCropBtn">COLAR NO ÁLBUM ✓</button></div>
+  </div>
+</div>
+
+<input id="photoInput" class="file-input" type="file" accept="image/*,.heic,.heif">
+<input id="freePhotoInput" class="file-input" type="file" accept="image/*,.heic,.heif">
+<div class="toast hidden" id="toast" role="status"></div>
 
 <script>
-const THEME_PAGES = [
-  {
-    id:"theme-people",
-    title:"Pessoas e afetos",
-    description:"As pessoas, os encontros e os gestos que dão sentido à vida.",
-    prompts:["Um retrato de alguém importante","Um encontro que deixou saudade","Um gesto de carinho","Uma amizade que merece ser celebrada","Uma lembrança de família","Alguém que fez diferença no seu caminho"]
-  },
-  {
-    id:"theme-places",
-    title:"Lugares e descobertas",
-    description:"Os lugares que acolhem, surpreendem e fazem a gente querer voltar.",
-    prompts:["Um lugar onde você se sente em casa","Uma paisagem inesquecível","Um endereço que guarda uma história","Uma descoberta inesperada","Um lugar para onde você gostaria de voltar","Um canto especial da sua cidade"]
-  }
-];
-
-const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-const MONTH_LINES = ["Começos também são memórias.","Repare nas pequenas mudanças.","O cotidiano está cheio de pistas.","Guarde um pouco do que floresce.","Colecione instantes de descoberta.","A vida acontece nos detalhes.","Dê espaço ao inesperado.","Olhe de novo para o que já conhece.","Nem toda lembrança faz barulho.","Encontre beleza no caminho.","Tudo pode virar história.","Feche o ano com delicadeza."];
+"use strict";
+const DB_NAME = "um-recorte-por-dia-db";
+const DB_VERSION = 1;
 const TARGET_YEAR = 2027;
-// Calendário aplicável ao município do Rio de Janeiro e ao Estado do RJ.
-// Pontos facultativos aparecem separados dos feriados e podem depender de decreto anual.
+const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const MONTH_SUBS = ["Começos e reencontros.","Pequenos detalhes, grandes lembranças.","O cotidiano também surpreende.","Guarde o que floresce.","Um mês para descobrir.","A vida acontece nos detalhes.","Deixe espaço para o inesperado.","Olhe de novo para o que já conhece.","Colecione instantes.","Encontre beleza no caminho.","Tudo pode virar história.","Um ano inteiro em recordações."];
 const HOLIDAYS = {
   "2027-01-01": { name:"Confraternização Universal", scope:"Feriado nacional", kind:"holiday" },
   "2027-01-20": { name:"Dia de São Sebastião", scope:"Feriado municipal (Rio de Janeiro)", kind:"holiday" },
@@ -574,596 +165,358 @@ const HOLIDAYS = {
   "2027-12-25": { name:"Natal", scope:"Feriado nacional", kind:"holiday" },
   "2027-12-31": { name:"Véspera de Ano-Novo", scope:"Ponto facultativo (decreto anual a publicar)", kind:"facultative" }
 };
-const DB_NAME = "um-recorte-por-dia-db";
-const DB_VERSION = 1;
-let db;
-function initialBookDate(){
-  const now=new Date();
-  if(now.getFullYear()<TARGET_YEAR)return new Date(TARGET_YEAR,0,1,12);
-  if(now.getFullYear()>TARGET_YEAR)return new Date(TARGET_YEAR,11,31,12);
-  return new Date(TARGET_YEAR,now.getMonth(),now.getDate(),12);
-}
-let selectedDate = initialBookDate();
-let bookYear = TARGET_YEAR;
-let currentMonth = selectedDate.getMonth();
-let pageTurnBusy = false;
-let currentView = "book";
-let dayEntries = new Map();
-let freePages = [];
-let cropImage = null;
-let cropTarget = { type:"day", id:null };
-let cropZoom = 1;
-let cropOffset = {x:0,y:0};
-let dragState = null;
-let currentObjectUrl = null;
 
-const $ = (id) => document.getElementById(id);
-const pad = (n) => String(n).padStart(2,"0");
-const isLeap = (y) => (y%4===0 && y%100!==0) || y%400===0;
-function dayIndex(date) {
-  if (date.getMonth()===1 && date.getDate()===29) return 366;
-  const start = new Date(date.getFullYear(),0,1,12);
-  const d = Math.floor((new Date(date.getFullYear(),date.getMonth(),date.getDate(),12)-start)/86400000)+1;
-  return d - (isLeap(date.getFullYear()) && date.getMonth()>1 ? 1 : 0);
-}
-function dateKey(date) {
-  const idx = dayIndex(date);
-  return idx===366 ? `${date.getFullYear()}-bonus` : `${date.getFullYear()}-${idx}`;
-}
-function isoDate(date) { return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`; }
-function longDate(date) { return new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date); }
-function formatDate(date, opts={day:"numeric",month:"long"}) { return new Intl.DateTimeFormat("pt-BR",opts).format(date).toUpperCase(); }
-function entryId(date) { return dateKey(date); }
-function openDB() {
-  return new Promise((resolve,reject)=>{
-    const req = indexedDB.open(DB_NAME,DB_VERSION);
-    req.onupgradeneeded = () => {
-      const d = req.result;
-      if (!d.objectStoreNames.contains("days")) d.createObjectStore("days",{keyPath:"id"});
-      if (!d.objectStoreNames.contains("freePages")) d.createObjectStore("freePages",{keyPath:"id"});
-    };
-    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
-  });
-}
-function store(name, mode="readonly") { return db.transaction(name,mode).objectStore(name); }
-function dbGetAll(name) { return new Promise((res,rej)=>{const r=store(name).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);}); }
-function dbPut(name,value) { return new Promise((res,rej)=>{const tx=db.transaction(name,"readwrite");tx.objectStore(name).put(value);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);}); }
-function dbDelete(name,id) { return new Promise((res,rej)=>{const tx=db.transaction(name,"readwrite");tx.objectStore(name).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);}); }
-function toast(msg) { const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600); }
-function getDayEntry(date) { return dayEntries.get(entryId(date)); }
-function safeURL(blob) { return URL.createObjectURL(blob); }
-function imageDataUrl(blob) { return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);}); }
-
-function renderProgress() {
-  const count=[...dayEntries.values()].filter(e=>e.year===bookYear&&e.index!==366&&e.image).length;
-  const pct=Math.round(count/365*100);
-  $("progressText").textContent=`${count} de 365 dias registrados`;
-  $("progressFill").style.width=`${pct}%`;
-  $("progressPercent").textContent=`${pct}%`;
-}
-function renderCalendar() {
-  const first=new Date(bookYear,currentMonth,1,12), total=new Date(bookYear,currentMonth+1,0,12).getDate();
-  $("monthLabel").textContent=MONTHS[currentMonth].toUpperCase();
-  $("monthHeading").textContent=MONTHS[currentMonth].toUpperCase();
-  $("monthSub").textContent=MONTH_LINES[currentMonth];
-  $("leftPageYear").textContent=bookYear;
-  $("prevMonthBtn").disabled=currentMonth===0;
-  $("nextMonthBtn").disabled=currentMonth===11;
+let db=null, dayEntries=new Map(), freePages=[], selectedDate=new Date(TARGET_YEAR,0,1,12), currentMonth=0, currentView="calendar";
+let cropImage=null,cropImageObjectUrl=null,cropTarget={type:"day",id:null},cropZoom=1,cropOffset={x:0,y:0},dragState=null;
+let temporaryUrls=[],noteTimer=null,heicConverterPromise=null;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+function isoDate(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function dayIndex(d){return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/86400000)+1;}
+function entryId(d){return d.getFullYear()+"-"+dayIndex(d);}
+function getEntry(d){return dayEntries.get(entryId(d));}
+function formatLong(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);}
+function formatShort(d){return pad(d.getDate())+"/"+pad(d.getMonth()+1);}
+function safeURL(blob){const u=URL.createObjectURL(blob);temporaryUrls.push(u);return u;}
+function revokeTemporaryUrls(){temporaryUrls.forEach(URL.revokeObjectURL);temporaryUrls=[];}
+function toast(message){const el=$("toast");el.textContent=message;el.classList.remove("hidden");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add("hidden"),3200);}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("days"))d.createObjectStore("days",{keyPath:"id"});if(!d.objectStoreNames.contains("freePages"))d.createObjectStore("freePages",{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function dbGetAll(name){return new Promise((resolve,reject)=>{const tx=db.transaction(name,"readonly"),r=tx.objectStore(name).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function dbPut(name,value){return new Promise((resolve,reject)=>{const tx=db.transaction(name,"readwrite");tx.objectStore(name).put(value);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+function dbDelete(name,id){return new Promise((resolve,reject)=>{const tx=db.transaction(name,"readwrite");tx.objectStore(name).delete(id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+function dbCountDays(){return [...dayEntries.values()].filter(e=>e.year===TARGET_YEAR&&e.image).length;}
+function monthEntries(m){const total=new Date(TARGET_YEAR,m+1,0).getDate(),arr=[];for(let day=1;day<=total;day++){const d=new Date(TARGET_YEAR,m,day,12);arr.push({date:d,entry:getEntry(d)});}return arr;}
+function updateProgress(){const count=dbCountDays();$("yearProgressText").textContent=count+" de 365 dias registrados";$("yearProgressFill").style.width=(count/365*100)+"%";$("yearProgressPct").textContent=Math.round(count/365*100)+"%";}
+function holidayFor(d){return HOLIDAYS[isoDate(d)]||null;}
+function renderCalendar(){
+  revokeTemporaryUrls();
+  const first=new Date(TARGET_YEAR,currentMonth,1,12),total=new Date(TARGET_YEAR,currentMonth+1,0,12).getDate();
+  $("monthTitle").textContent=MONTHS[currentMonth].toUpperCase();$("monthSubtitle").textContent=MONTH_SUBS[currentMonth];
+  $("monthCounter").textContent=pad(currentMonth+1)+" / 12";
+  $("prevMonthBtn").disabled=currentMonth===0;$("nextMonthBtn").disabled=currentMonth===11;
   $("shareYearBtn").classList.toggle("hidden",currentMonth!==11);
-  const monthCount=Array.from({length:total},(_,i)=>getDayEntry(new Date(bookYear,currentMonth,i+1,12))).filter(e=>e?.image).length;
-  $("monthProgressText").textContent=`${monthCount} de ${total} dias registrados neste mês`;
-  $("monthProgressFill").style.width=(monthCount/total*100)+"%";
   const grid=$("monthGrid");grid.innerHTML="";
-  ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"].forEach(w=>{const el=document.createElement("div");el.className="weekday";el.textContent=w;grid.appendChild(el);});
   const offset=first.getDay();
-  for(let i=0;i<offset;i++){const blank=document.createElement("div");blank.className="day-blank";grid.appendChild(blank);}
+  for(let i=0;i<offset;i++){const blank=document.createElement("div");blank.className="day-cell empty";blank.setAttribute("aria-hidden","true");grid.appendChild(blank);}
+  let filled=0;
   for(let day=1;day<=total;day++){
-    const date=new Date(bookYear,currentMonth,day,12),cell=document.createElement("button");cell.className="day-cell";cell.type="button";
-    const ent=getDayEntry(date);if(ent?.image)cell.classList.add("done");
-    if(date.toDateString()===selectedDate.toDateString())cell.classList.add("selected");
-    const holiday=HOLIDAYS[isoDate(date)];
-    if(holiday){cell.classList.add(holiday.kind);cell.title=`${holiday.name} • ${holiday.scope}`;}
-    const n=document.createElement("span");n.className="day-num";n.textContent=day;cell.appendChild(n);
-    if(holiday){const dot=document.createElement("span");dot.className="holiday-dot"+(holiday.kind==="facultative"?" facultative":"");cell.appendChild(dot);}
-    if(ent?.image){const img=document.createElement("img");img.src=safeURL(ent.image);img.alt="Fotografia do dia";cell.appendChild(img);const done=document.createElement("span");done.className="done-dot";cell.appendChild(done);}
-    cell.setAttribute("aria-label",`${day} de ${MONTHS[currentMonth]}${ent?.image?", com fotografia":""}. Abrir registro`);
-    cell.addEventListener("click",()=>{
-      const direction=date<selectedDate?"back":"forward";
-      pageTurn(()=>{selectedDate=date;currentView="day";},direction);
-    });
-    grid.appendChild(cell);
+    const date=new Date(TARGET_YEAR,currentMonth,day,12),entry=getEntry(date);
+    if(entry&&entry.image)filled++;
+    const cell=document.createElement("button");cell.type="button";cell.className="day-cell";cell.setAttribute("aria-label","Abrir "+formatLong(date));
+    const holiday=holidayFor(date);if(holiday){const mark=document.createElement("span");mark.className="holiday-mark"+(holiday.kind==="facultative"?" facultative":"");mark.title=holiday.name;cell.appendChild(mark);}
+    const number=document.createElement("span");number.className="day-number";number.textContent=day;cell.appendChild(number);
+    if(entry&&entry.image){cell.classList.add("has-photo");const img=document.createElement("img");img.src=safeURL(entry.image);img.alt="Fotografia do dia "+day;cell.appendChild(img);if(entry.note){const cap=document.createElement("span");cap.className="day-caption";cap.textContent=entry.note;cell.appendChild(cap);}}
+    cell.addEventListener("click",()=>openDay(date));grid.appendChild(cell);
   }
+  const totalMonth=total;$("monthProgressText").textContent=filled+" de "+totalMonth+" dias com lembrança";$("monthProgressFill").style.width=(filled/totalMonth*100)+"%";
 }
-function renderDay() {
-  const date=selectedDate,idx=dayIndex(date),ent=getDayEntry(date);
-  $("selectedDateLabel").textContent=formatDate(date,{day:"numeric",month:"long",year:"numeric"});
-  $("dayLabel").textContent="REGISTRO "+String(idx).padStart(3,"0")+" / 365";
-  $("challengeText").textContent="O que merece ser lembrado?";
-  $("challengeHint").textContent="Uma cena, uma pessoa, uma descoberta ou um detalhe que fez este dia valer a pena. Não há tema obrigatório: escolha o que importa para você.";
-  $("rightPageYear").textContent=bookYear;
-  $("rightPageNumber").textContent=String(idx).padStart(3,"0");
-  const holiday=HOLIDAYS[isoDate(date)],holidayEl=$("dateHoliday");
-  if(holiday){holidayEl.textContent=`${holiday.name} • ${holiday.scope}`;holidayEl.classList.remove("hidden");holidayEl.classList.toggle("facultative",holiday.kind==="facultative");}
-  else{holidayEl.textContent="";holidayEl.classList.add("hidden");holidayEl.classList.remove("facultative");}
-  $("dayNote").value=ent?.note||"";
-  if(ent?.image){
-    if(currentObjectUrl)URL.revokeObjectURL(currentObjectUrl);
-    currentObjectUrl=safeURL(ent.image);$("stampImage").src=currentObjectUrl;$("stampImage").classList.remove("hidden");$("stampPlaceholder").classList.add("hidden");
-    $("photoMeta").textContent=ent.savedAt?"Memória registrada • "+new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(ent.savedAt)):"Memória registrada";
-    $("removePhotoBtn").classList.remove("hidden");
-  }else{
-    $("stampImage").classList.add("hidden");$("stampPlaceholder").classList.remove("hidden");$("photoMeta").textContent="Ainda sem fotografia";$("removePhotoBtn").classList.add("hidden");
-  }
-  $("prevDayBtn").disabled=isoDate(date)==="2027-01-01";
-  $("nextDayBtn").disabled=isoDate(date)==="2027-12-31";
+function openDay(date){
+  selectedDate=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+  renderDay();$("calendarView").classList.add("hidden");$("themesView").classList.add("hidden");$("extrasView").classList.add("hidden");
+  const day=$("dayView");day.classList.remove("hidden");day.classList.remove("entering");void day.offsetWidth;day.classList.add("entering");currentView="day";window.scrollTo({top:0,behavior:"smooth"});
 }
-
+function closeDay(){saveDayNote();$("dayView").classList.add("hidden");$("calendarView").classList.remove("hidden");currentView="calendar";renderCalendar();window.scrollTo({top:0,behavior:"smooth"});}
+function moveDay(delta){saveDayNote();const d=new Date(selectedDate);d.setDate(d.getDate()+delta);if(d.getFullYear()!==TARGET_YEAR)return;selectedDate=d;renderDay();}
+function renderDay(){
+  const entry=getEntry(selectedDate);$("dayTitle").textContent=formatLong(selectedDate);
+  const holiday=holidayFor(selectedDate);if(holiday){$("dayHoliday").textContent=holiday.name+" • "+holiday.scope;$("dayHoliday").classList.remove("hidden");}else $("dayHoliday").classList.add("hidden");
+  $("dayNote").value=entry?entry.note||"":"";$("prevDayBtn").disabled=isoDate(selectedDate)==="2027-01-01";$("nextDayBtn").disabled=isoDate(selectedDate)==="2027-12-31";
+  if(entry&&entry.image){$("dayPhoto").src=safeURL(entry.image);$("dayPhoto").classList.remove("hidden");$("photoPlaceholder").classList.add("hidden");$("removePhotoBtn").classList.remove("hidden");}
+  else{$("dayPhoto").removeAttribute("src");$("dayPhoto").classList.add("hidden");$("photoPlaceholder").classList.remove("hidden");$("removePhotoBtn").classList.add("hidden");}
+}
+async function saveDayNote(){
+  clearTimeout(noteTimer);const id=entryId(selectedDate),old=dayEntries.get(id)||{id,year:TARGET_YEAR,index:dayIndex(selectedDate),note:""};
+  old.note=$("dayNote").value;old.year=TARGET_YEAR;old.index=dayIndex(selectedDate);if(!old.image&&!old.note){if(dayEntries.has(id)){await dbDelete("days",id);dayEntries.delete(id);}return;}
+  await dbPut("days",old);dayEntries.set(id,old);updateProgress();
+}
+function scheduleNoteSave(){clearTimeout(noteTimer);noteTimer=setTimeout(()=>saveDayNote(),500);}
+async function removeDayPhoto(){const id=entryId(selectedDate),entry=dayEntries.get(id);if(!entry)return;delete entry.image;entry.year=TARGET_YEAR;entry.index=dayIndex(selectedDate);if(!entry.note){await dbDelete("days",id);dayEntries.delete(id);}else{await dbPut("days",entry);dayEntries.set(id,entry);}renderDay();renderCalendar();updateProgress();toast("Fotografia retirada. A legenda foi mantida.");}
+function setView(view){
+  currentView=view;$("calendarView").classList.toggle("hidden",view!=="calendar");$("dayView").classList.add("hidden");$("themesView").classList.toggle("hidden",view!=="themes");$("extrasView").classList.toggle("hidden",view!=="extras");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  if(view==="calendar")renderCalendar();if(view==="themes")renderThemes();if(view==="extras")renderFreePages();
+}
+function turnMonth(delta){
+  const next=currentMonth+delta;if(next<0||next>11)return;const page=$("calendarPage");page.classList.remove("turning");void page.offsetWidth;page.classList.add("turning");
+  setTimeout(()=>{currentMonth=next;renderCalendar();},220);
+}
+const THEME_DEFS=[
+  {id:"theme-people",title:"Pessoas e afetos",description:"Pessoas importantes, encontros, amizades, família, gestos de carinho e lembranças compartilhadas."},
+  {id:"theme-discoveries",title:"Lugares e descobertas",description:"Viagens, lugares especiais, paisagens, descobertas, detalhes curiosos e experiências novas."}
+];
 async function ensureThemePages(){
-  for(const theme of THEME_PAGES){
-    if(!freePages.some(p=>p.id===theme.id)){
-      await dbPut("freePages",{id:theme.id,kind:"theme",title:theme.title,note:"",photos:[],createdAt:Date.now()});
+  let changed=false;
+  for(const def of THEME_DEFS){let p=freePages.find(x=>x.id===def.id);if(!p){p={id:def.id,themeId:def.id,title:def.title,note:"",photos:Array(6).fill(null),createdAt:Date.now()};await dbPut("freePages",p);freePages.push(p);changed=true;}else{p.themeId=def.id;p.title=def.title;p.photos=Array.isArray(p.photos)?p.photos:Array(6).fill(null);while(p.photos.length<6)p.photos.push(null);await dbPut("freePages",p);}}
+  if(changed)freePages=await dbGetAll("freePages");
+}
+function renderThemes(){
+  const root=$("themesGrid");root.innerHTML="";
+  THEME_DEFS.forEach(def=>{
+    const page=freePages.find(p=>p.id===def.id);if(!page)return;
+    const card=document.createElement("article");card.className="theme-page";
+    const title=document.createElement("h3");title.textContent=def.title;
+    const desc=document.createElement("p");desc.textContent=def.description;
+    const slots=document.createElement("div");slots.className="theme-slots";
+    for(let i=0;i<6;i++){
+      const slot=document.createElement("button");slot.type="button";slot.className="theme-slot";slot.setAttribute("aria-label","Adicionar fotografia "+(i+1)+" em "+def.title);
+      if(page.photos[i]){const img=document.createElement("img");img.src=safeURL(page.photos[i]);img.alt="Recorte temático";slot.appendChild(img);const rm=document.createElement("button");rm.type="button";rm.className="remove-slot";rm.textContent="×";rm.setAttribute("aria-label","Remover fotografia");rm.addEventListener("click",async ev=>{ev.stopPropagation();page.photos[i]=null;await dbPut("freePages",page);renderThemes();toast("Fotografia retirada da coleção.");});slot.appendChild(rm);}
+      else{const plus=document.createElement("span");plus.textContent="＋";const small=document.createElement("small");small.textContent="CLICK "+(i+1);slot.append(plus,small);}
+      slot.addEventListener("click",()=>{cropTarget={type:"theme",id:def.id,slot:i};$("freePhotoInput").click();});slots.appendChild(slot);
     }
-  }
-  freePages=await dbGetAll("freePages");
-}
-function renderSpecials() {
-  const root=$("specialGrid");root.innerHTML="";
-  THEME_PAGES.forEach((theme,index)=>{
-    const page=freePages.find(p=>p.id===theme.id);
-    const card=document.createElement("article");card.className="special-card";
-    const number=document.createElement("span");number.className="special-num";number.textContent="PÁGINA TEMÁTICA 0"+(index+1);
-    const title=document.createElement("h3");title.textContent=theme.title;
-    const intro=document.createElement("p");intro.textContent=theme.description;
-    const prompts=document.createElement("ul");prompts.className="theme-prompts";
-    theme.prompts.forEach(prompt=>{const li=document.createElement("li");li.textContent=prompt;prompts.appendChild(li);});
-    const photos=document.createElement("div");photos.className="theme-photos";
-    (page?.photos||[]).forEach(blob=>{const img=document.createElement("img");img.src=safeURL(blob);img.alt="Recorte da página temática";photos.appendChild(img);});
-    const note=document.createElement("textarea");note.className="theme-note";note.placeholder="Conte o que essas imagens têm em comum...";note.value=page?.note||"";
-    note.addEventListener("change",async()=>{if(page){page.note=note.value;await dbPut("freePages",page);}});
-    const actions=document.createElement("div");actions.className="theme-actions";
-    const add=document.createElement("button");add.className="primary-button";add.textContent="＋ ADICIONAR FOTOS";add.addEventListener("click",()=>{cropTarget={type:"theme",id:theme.id};$("freePhotoInput").click();});
-    actions.appendChild(add);
-    card.append(number,title,intro,prompts,photos,note,actions);root.appendChild(card);
+    const note=document.createElement("textarea");note.className="theme-note";note.placeholder="Uma legenda para esta coleção...";note.value=page.note||"";note.addEventListener("change",async()=>{page.note=note.value;await dbPut("freePages",page);});card.append(title,desc,slots,note);root.appendChild(card);
   });
 }
-function renderFreePages() {
+async function createFreePage(){const page={id:"free-"+Date.now()+"-"+Math.random().toString(16).slice(2),title:"Minha coleção",note:"",photos:[],createdAt:Date.now()};await dbPut("freePages",page);freePages=await dbGetAll("freePages");renderFreePages();}
+function renderFreePages(){
   const root=$("freeGrid");root.innerHTML="";
-  const legacyPages=freePages.filter(p=>p.kind!=="theme"&&!THEME_PAGES.some(t=>t.id===p.id));
-  if(!legacyPages.length){root.innerHTML='<div class="free-empty"><strong>Suas coleções extras estão esperando.</strong>As páginas que você já criou continuam guardadas. Você também pode criar uma nova coleção para uma viagem, festa ou assunto especial.</div>';return;}
-  legacyPages.slice().sort((a,b)=>b.createdAt-a.createdAt).forEach(page=>{
+  const pages=freePages.filter(p=>!p.themeId&&!THEME_DEFS.some(t=>t.id===p.id));
+  if(!pages.length){const empty=document.createElement("p");empty.textContent="Ainda não há páginas extras. Crie uma coleção para guardar uma viagem, festa ou assunto especial.";root.appendChild(empty);return;}
+  pages.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(page=>{
     const card=document.createElement("article");card.className="free-card";
-    const title=document.createElement("input");title.value=page.title||"Uma coleção de lembranças";title.setAttribute("aria-label","Título da página");title.style.cssText="border:0;border-bottom:1px solid #e1d8c8;background:transparent;width:100%;font-size:17px;font-weight:900;padding:4px 0;outline:none";
-    title.addEventListener("change",async()=>{page.title=title.value;await dbPut("freePages",page);});
-    const photos=document.createElement("div");photos.className="free-photos";
-    (page.photos||[]).forEach(blob=>{const img=document.createElement("img");img.src=safeURL(blob);img.alt="Foto da coleção";photos.appendChild(img);});
-    const note=document.createElement("textarea");note.placeholder="Escreva uma lembrança desta coleção...";note.value=page.note||"";note.addEventListener("change",async()=>{page.note=note.value;await dbPut("freePages",page);});
-    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap";
-    const add=document.createElement("button");add.className="secondary-button";add.textContent="＋ Fotos";add.style.padding="8px 11px";add.style.fontSize="11px";add.addEventListener("click",()=>{cropTarget={type:"free",id:page.id};$("freePhotoInput").click();});
-    const del=document.createElement("button");del.className="ghost-button";del.textContent="Excluir coleção";del.style.padding="8px 10px";del.style.fontSize="11px";del.addEventListener("click",async()=>{if(confirm("Excluir esta coleção e suas imagens?")){await dbDelete("freePages",page.id);freePages=await dbGetAll("freePages");renderFreePages();toast("Coleção excluída.");}});
-    actions.append(add,del);card.append(title,photos,note,actions);root.appendChild(card);
+    const title=document.createElement("input");title.value=page.title||"Minha coleção";title.style.cssText="border:0;border-bottom:1px solid #ded6c8;background:transparent;width:100%;padding:8px;font-size:18px;font-weight:900;color:#164c9b";title.addEventListener("change",async()=>{page.title=title.value;await dbPut("freePages",page);});
+    const photos=document.createElement("div");photos.className="free-photos";(page.photos||[]).forEach(blob=>{if(!blob)return;const img=document.createElement("img");img.src=safeURL(blob);img.alt="Fotografia da coleção";photos.appendChild(img);});
+    const note=document.createElement("textarea");note.className="free-note";note.placeholder="Conte a história desta coleção...";note.value=page.note||"";note.addEventListener("change",async()=>{page.note=note.value;await dbPut("freePages",page);});
+    const add=document.createElement("button");add.className="secondary-button";add.textContent="＋ Adicionar foto";add.addEventListener("click",()=>{cropTarget={type:"free",id:page.id};$("freePhotoInput").click();});
+    const del=document.createElement("button");del.className="secondary-button";del.textContent="Excluir página";del.addEventListener("click",async()=>{if(confirm("Excluir esta página extra?")){await dbDelete("freePages",page.id);freePages=await dbGetAll("freePages");renderFreePages();}});
+    const actions=document.createElement("div");actions.className="day-actions";actions.append(add,del);card.append(title,photos,note,actions);root.appendChild(card);
   });
 }
-function renderAll(){
-  $("yearSelect").value=String(TARGET_YEAR);renderProgress();renderCalendar();renderDay();renderSpecials();
-  const showBook=currentView==="book"||currentView==="day";
-  $("bookView").classList.toggle("hidden",!showBook);
-  $("bookView").classList.toggle("day-open",currentView==="day");
-  $("specialView").classList.toggle("hidden",currentView!=="special");
-  $("freeView").classList.toggle("hidden",currentView!=="free");
-  document.querySelectorAll(".tab-button").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView||((currentView==="day")&&b.dataset.view==="book")));
-  if(currentView==="free")renderFreePages();
-}
-function setView(view){currentView=view;renderAll();}
-function pageTurn(update,direction="forward",force=false){
-  if(pageTurnBusy)return;
-  if(currentView!=="book"&&!force){update();renderAll();return;}
-  const spread=$("bookView");pageTurnBusy=true;
-  spread.classList.remove("turning-forward","turning-back");void spread.offsetWidth;
-  spread.classList.add(direction==="back"?"turning-back":"turning-forward");
-  window.setTimeout(()=>{
-    update();renderAll();spread.classList.remove("turning-forward","turning-back");pageTurnBusy=false;
-  },740);
-}
-
 function drawPerforatedStamp(ctx,x,y,w,h){
-  // Papel do selo com furos semicirculares retirados das quatro bordas.
-  const radius=Math.min(w,h)*0.04;
-  const positions=Array.from({length:9},(_,i)=>0.06+i*0.11);
-  ctx.save();
-  ctx.fillStyle="#fffdf8";
-  ctx.fillRect(x,y,w,h);
-  ctx.globalCompositeOperation="destination-out";
-  positions.forEach(p=>{
-    ctx.beginPath();ctx.arc(x+p*w,y,radius,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(x+p*w,y+h,radius,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(x,y+p*h,radius,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(x+w,y+p*h,radius,0,Math.PI*2);ctx.fill();
-  });
+  const radius=Math.min(w,h)*.04,positions=Array.from({length:9},(_,i)=>.06+i*.11);
+  ctx.save();ctx.fillStyle="#fffdf8";ctx.fillRect(x,y,w,h);ctx.globalCompositeOperation="destination-out";
+  positions.forEach(p=>{ctx.beginPath();ctx.arc(x+p*w,y,radius,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+p*w,y+h,radius,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x,y+p*h,radius,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+w,y+p*h,radius,0,Math.PI*2);ctx.fill();});
   ctx.restore();
 }
 function drawCrop(){
-  const canvas=$("cropCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
-  ctx.clearRect(0,0,W,H);
-  const x=30,y=30,w=560,h=560;
-  drawPerforatedStamp(ctx,x,y,w,h);
-
-  // A fotografia ocupa a janela retangular central, como nos selos de referência.
-  const inset=58,px=x+inset,py=y+inset,pw=w-inset*2,ph=h-inset*2;
-  ctx.fillStyle="#f1ede5";
-  ctx.fillRect(px,py,pw,ph);
-  if(cropImage){
-    const base=Math.max(pw/cropImage.width,ph/cropImage.height)*cropZoom;
-    const dw=cropImage.width*base,dh=cropImage.height*base;
-    const dx=px+(pw-dw)/2+cropOffset.x,dy=py+(ph-dh)/2+cropOffset.y;
-    ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
-    ctx.drawImage(cropImage,dx,dy,dw,dh);
-    ctx.restore();
-  }
+  const canvas=$("cropCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+  const x=30,y=30,w=560,h=560;drawPerforatedStamp(ctx,x,y,w,h);
+  const inset=58,px=x+inset,py=y+inset,pw=w-inset*2,ph=h-inset*2;ctx.fillStyle="#f1ede5";ctx.fillRect(px,py,pw,ph);
+  if(cropImage){const base=Math.max(pw/cropImage.width,ph/cropImage.height)*cropZoom,dw=cropImage.width*base,dh=cropImage.height*base,dx=px+(pw-dw)/2+cropOffset.x,dy=py+(ph-dh)/2+cropOffset.y;ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();ctx.drawImage(cropImage,dx,dy,dw,dh);ctx.restore();}
   ctx.save();ctx.strokeStyle="rgba(100,88,68,.20)";ctx.lineWidth=2;ctx.strokeRect(px+1,py+1,pw-2,ph-2);ctx.restore();
 }
-const HEIC_CONVERTER_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-let heicConverterPromise=null;
-let cropImageObjectUrl=null;
-
 async function isHeicFile(file){
   const type=(file.type||"").toLowerCase(),name=(file.name||"").toLowerCase();
   if(type.includes("heic")||type.includes("heif")||/\.(heic|heif)$/.test(name))return true;
-  try{
-    const bytes=new Uint8Array(await file.slice(0,96).arrayBuffer());
-    let header="";for(let i=0;i<bytes.length;i++)header+=String.fromCharCode(bytes[i]);
-    return header.includes("ftyp")&&/(heic|heix|hevc|hevx|mif1|msf1)/i.test(header);
-  }catch{return false;}
+  try{const bytes=new Uint8Array(await file.slice(0,96).arrayBuffer());let header="";for(let i=0;i<bytes.length;i++)header+=String.fromCharCode(bytes[i]);return header.includes("ftyp")&&/(heic|heix|hevc|hevx|mif1|msf1)/i.test(header);}catch{return false;}
 }
+const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
 function loadHeicConverter(){
-  if(typeof window.heic2any==="function")return Promise.resolve(window.heic2any);
-  if(heicConverterPromise)return heicConverterPromise;
-  heicConverterPromise=new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    script.src=HEIC_CONVERTER_URL;script.async=true;script.crossOrigin="anonymous";
-    script.onload=()=>typeof window.heic2any==="function"?resolve(window.heic2any):reject(new Error("Conversor HEIC indisponível."));
-    script.onerror=()=>{heicConverterPromise=null;reject(new Error("Não foi possível carregar o conversor HEIC."));};
-    document.head.appendChild(script);
-  });
-  return heicConverterPromise;
+  if(typeof window.heic2any==="function")return Promise.resolve(window.heic2any);if(heicConverterPromise)return heicConverterPromise;
+  heicConverterPromise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=HEIC_URL;script.async=true;script.crossOrigin="anonymous";script.onload=()=>typeof window.heic2any==="function"?resolve(window.heic2any):reject(new Error("Conversor indisponível."));script.onerror=()=>{heicConverterPromise=null;reject(new Error("Não foi possível carregar o conversor HEIC."));};document.head.appendChild(script);});return heicConverterPromise;
 }
-function imageFromBlob(blob){
-  return new Promise((resolve,reject)=>{
-    const url=URL.createObjectURL(blob),img=new Image();
-    img.onload=()=>resolve({image:img,objectUrl:url});
-    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("O navegador não conseguiu decodificar a imagem."));};
-    img.src=url;
-  });
-}
-async function decodePhotoFile(file,isHeic){
-  if(typeof createImageBitmap==="function"){
-    try{return {image:await createImageBitmap(file),objectUrl:null};}catch(error){}
-  }
-  try{return await imageFromBlob(file);}catch(error){
-    if(!isHeic)throw error;
-  }
-  if(!isHeic)throw new Error("Formato de imagem não compatível.");
-  const converter=await loadHeicConverter();
-  const converted=await converter({blob:file,toType:"image/jpeg",quality:.92});
-  const jpeg=Array.isArray(converted)?converted[0]:converted;
-  if(!jpeg)throw new Error("A conversão HEIC não retornou uma imagem.");
-  if(typeof createImageBitmap==="function"){
-    try{return {image:await createImageBitmap(jpeg),objectUrl:null};}catch(error){}
-  }
+function imageFromBlob(blob){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>resolve({image:img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Imagem não decodificada."));};img.src=url;});}
+async function decodePhoto(file,heic){
+  if(typeof createImageBitmap==="function"){try{return {image:await createImageBitmap(file),url:null};}catch(e){}}
+  try{return await imageFromBlob(file);}catch(e){if(!heic)throw e;}
+  if(!heic)throw new Error("Formato não compatível.");
+  const converter=await loadHeicConverter(),result=await converter({blob:file,toType:"image/jpeg",quality:.92}),jpeg=Array.isArray(result)?result[0]:result;
+  if(typeof createImageBitmap==="function"){try{return {image:await createImageBitmap(jpeg),url:null};}catch(e){}}
   return imageFromBlob(jpeg);
 }
-function releaseCropImage(){
-  if(cropImage&&typeof cropImage.close==="function")cropImage.close();
-  if(cropImageObjectUrl){URL.revokeObjectURL(cropImageObjectUrl);cropImageObjectUrl=null;}
-  cropImage=null;
-}
+function releaseCropImage(){if(cropImage&&typeof cropImage.close==="function")cropImage.close();if(cropImageObjectUrl)URL.revokeObjectURL(cropImageObjectUrl);cropImage=null;cropImageObjectUrl=null;}
 async function openCrop(file,target){
-  if(!file){toast("Escolha uma fotografia.");return;}
-  releaseCropImage();
-  try{
-    const heic=await isHeicFile(file);
-    if(!file.size){toast("Este arquivo está vazio. Escolha outra fotografia.");return;}
-    const decoded=await decodePhotoFile(file,heic);
-    cropImage=decoded.image;cropImageObjectUrl=decoded.objectUrl||null;
-    cropTarget=target;cropZoom=1;cropOffset={x:0,y:0};
-    $("zoomRange").value="1";$("zoomValue").textContent="1,0×";
-    drawCrop();$("cropModal").classList.add("open");
-  }catch(error){
-    console.warn("Falha ao abrir fotografia:",error);
-    toast(heicErrorMessage(file));
-  }
-}
-function heicErrorMessage(file){
-  const type=(file.type||"").toLowerCase(),name=(file.name||"").toLowerCase();
-  if(type.includes("heic")||type.includes("heif")||/\.(heic|heif)$/.test(name))return "Não foi possível converter esta foto HEIC. Conecte-se à internet e tente novamente.";
-  return "Não foi possível decodificar esta imagem. Tente uma cópia em JPG ou PNG.";
+  if(!file)return;releaseCropImage();
+  try{const heic=await isHeicFile(file);if(!file.size){toast("Este arquivo está vazio.");return;}const decoded=await decodePhoto(file,heic);cropImage=decoded.image;cropImageObjectUrl=decoded.url||null;cropTarget=target;cropZoom=1;cropOffset={x:0,y:0};$("zoomRange").value="1";$("zoomValue").textContent="1,0×";drawCrop();$("cropModal").classList.add("open");}
+  catch(error){console.warn(error);toast((file.name||"").toLowerCase().match(/\.(heic|heif)$/)?"Não foi possível converter esta foto HEIC. Conecte-se à internet e tente de novo.":"Não foi possível abrir esta imagem. Tente uma cópia em JPG ou PNG.");}
 }
 function closeCrop(){$("cropModal").classList.remove("open");releaseCropImage();dragState=null;}
-function cropToBlob(){return new Promise(resolve=>$("cropCanvas").toBlob(resolve,"image/png",.95));}
+function cropToBlob(){return new Promise(resolve=>$("cropCanvas").toBlob(resolve,"image/png"));}
 async function saveCrop(){
-  if(!cropImage)return;
-  const blob=await cropToBlob();if(!blob){toast("Não foi possível criar o recorte.");return;}
+  if(!cropImage)return;const blob=await cropToBlob();if(!blob){toast("Não foi possível criar o recorte.");return;}
   if(cropTarget.type==="day"){
-    const id=entryId(selectedDate),idx=dayIndex(selectedDate);const old=dayEntries.get(id)||{id,year:bookYear,index:idx,note:""};old.image=blob;old.savedAt=Date.now();old.year=bookYear;old.index=idx;await dbPut("days",old);dayEntries.set(id,old);renderAll();toast("Recorte colado no seu livro!");
-  } else {
-    const page=freePages.find(p=>p.id===cropTarget.id);
-    if(page){page.photos=page.photos||[];page.photos.push(blob);await dbPut("freePages",page);freePages=await dbGetAll("freePages");if(cropTarget.type==="theme"){renderSpecials();toast("Foto adicionada à página temática!");}else{renderFreePages();toast("Foto adicionada à coleção!");}}
+    const date=new Date(cropTarget.date+"T12:00:00"),id=cropTarget.id,old=dayEntries.get(id)||{id,year:TARGET_YEAR,index:dayIndex(date),note:""};old.image=blob;old.savedAt=Date.now();old.year=TARGET_YEAR;old.index=dayIndex(date);await dbPut("days",old);dayEntries.set(id,old);
+  }else{
+    const page=freePages.find(p=>p.id===cropTarget.id);if(page){page.photos=Array.isArray(page.photos)?page.photos:[];if(cropTarget.type==="theme")page.photos[cropTarget.slot]=blob;else page.photos.push(blob);await dbPut("freePages",page);freePages=await dbGetAll("freePages");}
   }
-  closeCrop();
+  closeCrop();if(currentView==="day"){renderDay();renderCalendar();}if(currentView==="themes")renderThemes();if(currentView==="extras")renderFreePages();updateProgress();toast("Click guardado no álbum!");
 }
-
-async function saveNote(){
-  const id=entryId(selectedDate),idx=dayIndex(selectedDate);const old=dayEntries.get(id)||{id,year:bookYear,index:idx,note:""};old.note=$("dayNote").value;old.year=bookYear;old.index=idx;await dbPut("days",old);dayEntries.set(id,old);renderProgress();
+function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});}
+function dataURLToBlob(data){const parts=data.split(","),m=parts[0].match(/:(.*?);/),bin=atob(parts[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m?m[1]:"image/png"});}
+function htmlEscape(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+async function loadStamp(blob){
+  if(!blob)return null;if(typeof createImageBitmap==="function"){try{const bm=await createImageBitmap(blob);return {image:bm,dispose:()=>bm.close()};}catch(e){}}
+  const loaded=await imageFromBlob(blob);return {image:loaded.image,dispose:()=>URL.revokeObjectURL(loaded.url)};
 }
-async function removeDayPhoto(){const id=entryId(selectedDate);const ent=dayEntries.get(id);if(!ent)return;delete ent.image;await dbPut("days",ent);dayEntries.set(id,ent);renderAll();toast("Imagem retirada. A legenda foi mantida.");}
-function navigateDay(step){
-  const next=new Date(selectedDate);next.setDate(next.getDate()+step);
-  if(next.getFullYear()!==TARGET_YEAR)return;
-  pageTurn(()=>{selectedDate=next;currentMonth=next.getMonth();},step>0?"forward":"back",true);
+function drawStamp(ctx,img,x,y,w,h){
+  if(!img)return;ctx.save();ctx.shadowColor="rgba(40,33,24,.18)";ctx.shadowBlur=8;ctx.shadowOffsetY=3;ctx.drawImage(img,x,y,w,h);ctx.restore();
 }
-async function createFreePage(){const page={id:"free-"+Date.now()+"-"+Math.random().toString(16).slice(2),title:"Uma coleção de lembranças",note:"",photos:[],createdAt:Date.now()};await dbPut("freePages",page);freePages=await dbGetAll("freePages");currentView="free";renderAll();toast("Página livre criada.");}
-
+function canvasText(ctx,text,x,y,maxWidth,font,color){
+  ctx.save();ctx.font=font;ctx.fillStyle=color;let value=String(text||"");while(value.length>4&&ctx.measureText(value).width>maxWidth)value=value.slice(0,-2);if(value!==text)value=value.trim()+"…";ctx.fillText(value,x,y);ctx.restore();
+}
+async function makeMonthCanvas(month,format,captionMode){
+  const entries=monthEntries(month).filter(x=>x.entry&&x.entry.image);
+  let w=1400,h=1800,canvas=document.createElement("canvas"),ctx;
+  if(format==="story"){w=1080;h=1920;}
+  if(format==="mosaic"){w=1200;h=Math.max(1500,360+Math.ceil(entries.length/3)*260);}
+  canvas.width=w;canvas.height=h;ctx=canvas.getContext("2d");ctx.fillStyle="#f5f0e6";ctx.fillRect(0,0,w,h);
+  if(format==="calendar"){
+    ctx.fillStyle="#164c9b";ctx.font="900 34px Arial";ctx.fillText("UM CLICK POR DIA",70,85);
+    ctx.fillStyle="#e98540";ctx.font="900 20px Arial";ctx.fillText("MEU MÊS EM IMAGENS • 2027",70,125);
+    ctx.fillStyle="#242b32";ctx.font="950 92px Arial";ctx.fillText(MONTHS[month].toUpperCase(),65,245);
+    const week=["DOM","SEG","TER","QUA","QUI","SEX","SÁB"],margin=70,top=340,cw=180,ch=185;
+    week.forEach((d,i)=>{ctx.fillStyle="#817d72";ctx.font="900 19px Arial";ctx.textAlign="center";ctx.fillText(d,margin+i*cw+cw/2,top-18);});
+    const offset=new Date(TARGET_YEAR,month,1).getDay(),total=new Date(TARGET_YEAR,month+1,0).getDate();
+    const map=new Map(entries.map(x=>[x.date.getDate(),x.entry]));
+    for(let day=1;day<=total;day++){
+      const pos=offset+day-1,row=Math.floor(pos/7),col=pos%7,x=margin+col*cw,y=top+row*ch;
+      ctx.fillStyle="#fffdf8";ctx.fillRect(x+3,y+3,cw-7,ch-7);ctx.strokeStyle="#ded6c8";ctx.lineWidth=2;ctx.strokeRect(x+3,y+3,cw-7,ch-7);
+      ctx.textAlign="left";ctx.fillStyle="#164c9b";ctx.font="900 23px Arial";ctx.fillText(String(day),x+14,y+31);
+      const entry=map.get(day);
+      if(entry&&entry.image){
+        const loaded=await loadStamp(entry.image);drawStamp(ctx,loaded.image,x+48,y+38,84,84);loaded.dispose();
+        if(captionMode==="captions"&&entry.note){ctx.fillStyle="#736f66";ctx.font="13px Arial";canvasText(ctx,entry.note,x+13,y+150,cw-28,"13px Arial","#736f66");}
+      }else if(captionMode!=="filled"){
+        ctx.fillStyle="#e2dacd";ctx.font="13px Arial";ctx.fillText(" ",x+16,y+80);
+      }
+    }
+    ctx.textAlign="left";ctx.fillStyle="#164c9b";ctx.font="900 22px Arial";ctx.fillText(entries.length+" dias registrados",70,1570);
+    ctx.fillStyle="#817d72";ctx.font="16px Arial";ctx.fillText("O que merece ser lembrado hoje também faz parte da sua história.",70,1610);
+  }else if(format==="mosaic"){
+    ctx.fillStyle="#164c9b";ctx.font="900 32px Arial";ctx.fillText("UM CLICK POR DIA",55,70);ctx.fillStyle="#242b32";ctx.font="950 76px Arial";ctx.fillText(MONTHS[month].toUpperCase(),55,175);ctx.fillStyle="#817d72";ctx.font="20px Arial";ctx.fillText("MEUS MOMENTOS DE 2027",55,220);
+    const cw=365,ch=250,top=280;
+    for(let i=0;i<entries.length;i++){
+      const row=Math.floor(i/3),col=i%3,x=50+col*390,y=top+row*ch;
+      ctx.fillStyle="#fffdf8";ctx.fillRect(x,y,cw-14,ch-14);ctx.strokeStyle="#ded6c8";ctx.strokeRect(x,y,cw-14,ch-14);
+      ctx.fillStyle="#164c9b";ctx.font="900 19px Arial";ctx.fillText(formatShort(entries[i].date),x+15,y+30);
+      const loaded=await loadStamp(entries[i].entry.image);drawStamp(ctx,loaded.image,x+110,y+38,140,140);loaded.dispose();
+      if(captionMode==="captions"&&entries[i].entry.note){ctx.fillStyle="#736f66";canvasText(ctx,entries[i].entry.note,x+14,y+218,cw-35,"14px Arial","#736f66");}
+    }
+  }else{
+    ctx.textAlign="center";ctx.fillStyle="#164c9b";ctx.font="900 28px Arial";ctx.fillText("UM CLICK POR DIA",w/2,72);ctx.fillStyle="#242b32";ctx.font="950 72px Arial";ctx.fillText(MONTHS[month].toUpperCase(),w/2,165);ctx.fillStyle="#817d72";ctx.font="20px Arial";ctx.fillText("2027 • MEU MÊS EM IMAGENS",w/2,210);
+    const colCount=3,cw=330,ch=145,top=265;
+    for(let i=0;i<entries.length;i++){
+      const row=Math.floor(i/colCount),col=i%colCount,x=38+col*350,y=top+row*ch;
+      ctx.fillStyle="#fffdf8";ctx.fillRect(x,y,cw,ch-8);ctx.strokeStyle="#ded6c8";ctx.strokeRect(x,y,cw,ch-8);
+      ctx.fillStyle="#164c9b";ctx.font="900 18px Arial";ctx.fillText(formatShort(entries[i].date),x+18,y+25);
+      const loaded=await loadStamp(entries[i].entry.image);drawStamp(ctx,loaded.image,x+105,y+28,92,92);loaded.dispose();
+      if(captionMode==="captions"&&entries[i].entry.note){ctx.fillStyle="#736f66";canvasText(ctx,entries[i].entry.note,x+210,y+65,110,"13px Arial","#736f66");}
+    }
+  }
+  return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+}
+async function makeYearCanvas(){
+  const canvas=document.createElement("canvas");canvas.width=1600;canvas.height=2200;const ctx=canvas.getContext("2d");ctx.fillStyle="#f5f0e6";ctx.fillRect(0,0,1600,2200);
+  ctx.fillStyle="#164c9b";ctx.font="900 34px Arial";ctx.fillText("UM CLICK POR DIA",60,80);ctx.fillStyle="#242b32";ctx.font="950 96px Arial";ctx.fillText("MEU 2027",60,200);ctx.fillStyle="#e98540";ctx.font="900 22px Arial";ctx.fillText("365 DIAS • MINHA HISTÓRIA EM IMAGENS",65,245);
+  for(let m=0;m<12;m++){
+    const col=m%3,row=Math.floor(m/3),x=55+col*510,y=300+row*460,w=480,h=420;
+    ctx.fillStyle="#fffdf8";ctx.fillRect(x,y,w,h);ctx.strokeStyle="#ded6c8";ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle="#164c9b";ctx.font="900 28px Arial";ctx.fillText(MONTHS[m].toUpperCase(),x+18,y+40);
+    const days=monthEntries(m),offset=new Date(TARGET_YEAR,m,1).getDay(),cw=60,ch=58;
+    for(const item of days){
+      const d=item.date.getDate(),pos=offset+d-1,dx=x+14+(pos%7)*64,dy=y+58+Math.floor(pos/7)*60;
+      ctx.fillStyle="#837c6f";ctx.font="14px Arial";ctx.fillText(String(d),dx,dy+13);
+      if(item.entry&&item.entry.image){const loaded=await loadStamp(item.entry.image);drawStamp(ctx,loaded.image,dx+3,dy+14,46,42);loaded.dispose();}
+    }
+    const count=days.filter(z=>z.entry&&z.entry.image).length;ctx.fillStyle="#817d72";ctx.font="14px Arial";ctx.fillText(count+" clicks",x+18,y+h-12);
+  }
+  ctx.fillStyle="#164c9b";ctx.font="900 25px Arial";ctx.fillText(dbCountDays()+" momentos guardados em 2027",60,2160);
+  return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+}
+async function shareBlob(blob,filename,title){
+  if(!blob){toast("Não foi possível gerar a imagem.");return;}
+  const file=new File([blob],filename,{type:"image/png"});
+  try{
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:title,text:"Minhas memórias no UM CLICK POR DIA."});toast("Imagem compartilhada!");}
+    else{downloadBlob(blob,filename);toast("Imagem salva. Agora você pode anexá-la no WhatsApp ou Instagram.");}
+  }catch(error){if(error&&error.name==="AbortError")return;console.warn(error);downloadBlob(blob,filename);toast("Imagem salva no aparelho para compartilhar.");}
+}
+async function shareMonth(){
+  const format=$("shareFormat").value,captionMode=$("shareCaptionMode").value;
+  $("confirmShareBtn").disabled=true;$("confirmShareBtn").textContent="PREPARANDO...";
+  try{const blob=await makeMonthCanvas(currentMonth,format,captionMode);await shareBlob(blob,"um-click-por-dia-"+MONTHS[currentMonth].toLowerCase()+".png","Meu mês em imagens");}
+  catch(error){console.error(error);toast("Não foi possível montar a imagem deste mês.");}
+  finally{$("confirmShareBtn").disabled=false;$("confirmShareBtn").textContent="GERAR E COMPARTILHAR";$("shareModal").classList.remove("open");}
+}
+async function shareYear(){
+  toast("Montando sua retrospectiva de 2027...");
+  try{const blob=await makeYearCanvas();await shareBlob(blob,"um-click-por-dia-meu-2027.png","Meu ano em imagens");}
+  catch(error){console.error(error);toast("Não foi possível montar a retrospectiva anual.");}
+}
+async function imageDataURL(blob){return blob?await blobToDataURL(blob):"";}
+async function monthPrintHTML(m){
+  const total=new Date(TARGET_YEAR,m+1,0).getDate(),offset=new Date(TARGET_YEAR,m,1).getDay();let cells="";
+  for(let i=0;i<offset;i++)cells+="<div class='blank'></div>";
+  for(let d=1;d<=total;d++){
+    const date=new Date(TARGET_YEAR,m,d,12),entry=getEntry(date);let photo="";
+    if(entry&&entry.image){const url=await imageDataURL(entry.image);photo="<img src='"+url+"' alt='Foto do dia'>";}
+    const hol=holidayFor(date);
+    cells+="<div class='cell'><strong>"+d+"</strong>"+(hol?"<small class='holiday'>"+htmlEscape(hol.name)+"</small>":"")+photo+(entry&&entry.note?"<small>"+htmlEscape(entry.note)+"</small>":"")+"</div>";
+  }
+  return "<section class='sheet month-sheet'><header><span>UM CLICK POR DIA</span><span>2027 • "+pad(m+1)+"/12</span></header><h1>"+MONTHS[m].toUpperCase()+"</h1><p>O que merece ser lembrado hoje também faz parte da sua história.</p><div class='week'>"+["DOM","SEG","TER","QUA","QUI","SEX","SÁB"].map(x=>"<b>"+x+"</b>").join("")+"</div><div class='print-grid'>"+cells+"</div><footer>"+monthEntries(m).filter(x=>x.entry&&x.entry.image).length+" dias registrados • Calendário de memórias</footer></section>";
+}
+async function exportPDF(mode){
+  const win=window.open("about:blank","_blank");if(!win){toast("Permita pop-ups para exportar o PDF.");return;}
+  win.document.write("<html><head><title>Preparando PDF...</title></head><body style='font:16px Arial;padding:30px'>Preparando seu álbum...</body></html>");win.document.close();toast("Preparando o PDF...");
+  try{
+    let pages="<section class='sheet cover-sheet'><small>UM ÁLBUM • UM ANO • MUITAS HISTÓRIAS</small><h1>UM CLICK<br>POR DIA</h1><h2>2027</h2><p>365 dias para guardar o que importa.</p></section>";
+    for(let m=0;m<12;m++)pages+=await monthPrintHTML(m);
+    if(mode==="album"){
+      const recorded=[...dayEntries.values()].filter(e=>e.year===TARGET_YEAR&&(e.image||e.note)).sort((a,b)=>a.index-b.index);
+      for(const entry of recorded){
+        const date=new Date(TARGET_YEAR,0,entry.index,12),photo=entry.image?await imageDataURL(entry.image):"";
+        pages+="<section class='sheet day-sheet'><header><span>UM CLICK POR DIA</span><span>"+formatShort(date)+" • 2027</span></header><h1>"+htmlEscape(formatLong(date))+"</h1>"+(photo?"<img class='daily-photo' src='"+photo+"'>":"")+"<div class='daily-note'>"+htmlEscape(entry.note||"").replace(/\n/g,"<br>")+"</div><footer>Uma lembrança de cada vez.</footer></section>";
+      }
+      for(const def of THEME_DEFS){
+        const p=freePages.find(x=>x.id===def.id);let imgs="";
+        for(let i=0;i<6;i++){const blob=p&&p.photos?p.photos[i]:null;imgs+="<div class='theme-print-cell'>"+(blob?"<img src='"+await imageDataURL(blob)+"'>":"<span>Espaço para um click</span>")+"</div>";}
+        pages+="<section class='sheet theme-sheet'><header><span>COLEÇÃO ESPECIAL</span><span>2027</span></header><h1>"+def.title+"</h1><p>"+def.description+"</p><div class='theme-print-grid'>"+imgs+"</div><div class='daily-note'>"+htmlEscape(p&&p.note||"")+"</div></section>";
+      }
+      for(const p of freePages.filter(x=>!x.themeId&&!THEME_DEFS.some(t=>t.id===x.id))){
+        let imgs="";for(const blob of (p.photos||[])){if(blob)imgs+="<img src='"+await imageDataURL(blob)+"'>";}
+        pages+="<section class='sheet theme-sheet'><header><span>PÁGINA EXTRA</span><span>2027</span></header><h1>"+htmlEscape(p.title||"Minha coleção")+"</h1><div class='extra-print-grid'>"+imgs+"</div><div class='daily-note'>"+htmlEscape(p.note||"")+"</div></section>";
+      }
+      pages+="<section class='sheet cover-sheet'><small>MINHAS MEMÓRIAS DE 2027</small><h1>UM ANO<br>EM CLICKS</h1><h2>"+dbCountDays()+" / 365</h2><p>O que merece ser lembrado fica para sempre.</p></section>";
+    }
+    const style="<style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#242b32;margin:0;background:#fff}.sheet{page-break-after:always;break-after:page;width:100%;min-height:185mm;padding:8mm 10mm;position:relative;background:#fbf8f0}.sheet:last-child{page-break-after:auto}.sheet header{display:flex;justify-content:space-between;color:#817d72;font-size:9pt;font-weight:bold;letter-spacing:2px;border-bottom:1px solid #ded6c8;padding-bottom:4mm}.month-sheet h1{font-size:34pt;color:#164c9b;margin:4mm 0 0}.month-sheet>p{font-size:9pt;color:#817d72;margin:1mm 0 4mm}.week,.print-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2mm}.week b{text-align:center;font-size:8pt;color:#817d72;padding:2mm}.cell,.blank{height:24mm;border:1px solid #ded6c8;background:#fffdf8;padding:2mm;overflow:hidden;position:relative}.blank{background:#f4efe5}.cell strong{display:block;color:#164c9b;font-size:10pt}.cell img{display:block;width:16mm;height:13mm;object-fit:contain;margin:0 auto}.cell small{display:block;font-size:6pt;line-height:1.1;color:#817d72;max-height:7mm;overflow:hidden}.cell .holiday{color:#b36d37}.month-sheet footer,.day-sheet footer{position:absolute;bottom:5mm;left:10mm;color:#817d72;font-size:8pt}.cover-sheet{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#f5f0e6}.cover-sheet h1{font-size:64pt;color:#164c9b;line-height:.95;margin:15mm 0}.cover-sheet h2{font-size:35pt;color:#e98540}.cover-sheet p{font-size:16pt;color:#817d72}.day-sheet h1{font-size:30pt;color:#164c9b}.daily-photo{display:block;width:90mm;height:90mm;object-fit:contain;margin:8mm auto}.daily-note{font-size:13pt;line-height:1.6;white-space:pre-wrap;border-top:1px solid #ded6c8;padding-top:6mm;margin-top:8mm}.theme-sheet h1{color:#164c9b;font-size:30pt}.theme-print-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:8mm}.theme-print-cell{height:55mm;border:1px dashed #cfc4b1;background:#fffdf8;display:grid;place-items:center;color:#aaa}.theme-print-cell img{height:48mm;max-width:90%;object-fit:contain}.extra-print-grid{display:flex;flex-wrap:wrap;gap:5mm}.extra-print-grid img{width:45mm;height:45mm;object-fit:contain;background:#fffdf8}.theme-sheet .daily-note{margin-top:8mm}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>";
+    win.document.open();win.document.write("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>UM CLICK POR DIA • 2027</title>"+style+"</head><body>"+pages+"<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},500)};<\/script></body></html>");win.document.close();
+  }catch(error){console.error(error);win.document.body.textContent="Não foi possível preparar o PDF. Tente novamente.";toast("Falha ao preparar o PDF.");}
+}
 async function makeBackup(){
-  toast("Preparando seu backup...");
-  const days=await dbGetAll("days"),pages=await dbGetAll("freePages");
-  const encode=async obj=>({...obj,image:obj.image?await imageDataUrl(obj.image):null,photos:obj.photos?await Promise.all(obj.photos.map(imageDataUrl)):undefined});
-  const payload={app:"Um Click por Dia",legacyApp:"Um Click por Dia",version:2,createdAt:new Date().toISOString(),days:await Promise.all(days.map(encode)),freePages:await Promise.all(pages.map(encode))};
-  const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`um-click-por-dia-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast("Backup exportado.");
+  try{
+    const days=await dbGetAll("days"),pages=await dbGetAll("freePages");
+    for(const e of days)if(e.image)e.image=await blobToDataURL(e.image);
+    for(const p of pages)if(p.photos)p.photos=await Promise.all(p.photos.map(x=>x?blobToDataURL(x):null));
+    const data={app:"UM CLICK POR DIA",year:TARGET_YEAR,createdAt:new Date().toISOString(),days:days,freePages:pages};
+    downloadBlob(new Blob([JSON.stringify(data)],{type:"application/json"}),"um-click-por-dia-backup-2027.json");toast("Backup criado.");
+  }catch(e){console.error(e);toast("Não foi possível criar o backup.");}
 }
-function dataUrlBlob(dataUrl){return fetch(dataUrl).then(r=>r.blob());}
 async function restoreBackup(file){
   try{
-    const payload=JSON.parse(await file.text());if(!["Um Click por Dia","Um Recorte por Dia"].includes(payload.app)||!Array.isArray(payload.days)||!Array.isArray(payload.freePages))throw new Error("Arquivo inválido");
-    if(!confirm("Restaurar este backup? Os registros com o mesmo dia serão substituídos."))return;
-    for(const item of payload.days){if(item.image)item.image=await dataUrlBlob(item.image);await dbPut("days",item);}
-    for(const item of payload.freePages){if(item.photos)item.photos=await Promise.all(item.photos.map(dataUrlBlob));await dbPut("freePages",item);}
-    dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");renderAll();toast("Backup restaurado com sucesso.");
-  }catch(e){console.error(e);toast("Não foi possível restaurar este arquivo.");}
-}
-
-
-function openShareModal(format="calendar"){
-  $("shareFormat").value=format;$("shareModal").classList.add("open");resetSharePreview();
-}
-function closeShareModal(){
-  $("shareModal").classList.remove("open");
-  if(sharePreviewUrl){URL.revokeObjectURL(sharePreviewUrl);sharePreviewUrl=null;}
-}
-let shareBlob=null,sharePreviewUrl=null;
-function resetSharePreview(){
-  shareBlob=null;$("sharePreviewWrap").classList.add("hidden");
-  $("downloadShareBtn").disabled=true;$("nativeShareBtn").disabled=true;
-  $("shareStatus").textContent="Escolha um formato e gere sua imagem.";
-  if(sharePreviewUrl){URL.revokeObjectURL(sharePreviewUrl);sharePreviewUrl=null;}
-}
-function roundedRect(ctx,x,y,w,h,r,fill,stroke){
-  const rr=Math.min(r,w/2,h/2);ctx.beginPath();
-  ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h,rr);ctx.arcTo(x+w,y+h,x,y+h,rr);ctx.arcTo(x,y+h,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);
-  if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
-}
-function drawContained(ctx,img,x,y,w,h){
-  const scale=Math.min(w/img.width,h/img.height),dw=img.width*scale,dh=img.height*scale;
-  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
-}
-async function bitmapForShare(blob){
-  if(typeof createImageBitmap==="function")return {image:await createImageBitmap(blob),close:true};
-  const loaded=await imageFromBlob(blob);return {image:loaded.image,close:false,url:loaded.objectUrl};
-}
-function closeShareBitmap(item){if(!item)return;if(item.close&&item.image.close)item.image.close();if(item.url)URL.revokeObjectURL(item.url);}
-function shareMonthRecords(monthIndex){
-  const total=new Date(TARGET_YEAR,monthIndex+1,0).getDate();
-  return Array.from({length:total},(_,i)=>{
-    const date=new Date(TARGET_YEAR,monthIndex,i+1,12);
-    return {date,day:i+1,entry:getDayEntry(date),holiday:HOLIDAYS[isoDate(date)]};
-  });
-}
-function drawShareHeader(ctx,width,title,subtitle,y){
-  ctx.fillStyle="#1648b7";ctx.font="900 26px Arial";ctx.fillText("UM CLICK POR DIA",54,y);
-  ctx.fillStyle="#171717";ctx.font="900 64px Georgia";ctx.fillText(title,54,y+88);
-  ctx.fillStyle="#74716b";ctx.font="24px Arial";ctx.fillText(subtitle,56,y+132);
-  ctx.strokeStyle="#d9d0c0";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(54,y+160);ctx.lineTo(width-54,y+160);ctx.stroke();
-}
-async function canvasToPng(canvas){
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Não foi possível criar a imagem.")),"image/png"));
-}
-async function generateShareCanvas(format,includeCaptions){
-  const annual=format==="year",story=format==="story",mosaic=format==="mosaic";
-  const width=1080,height=annual||story?1920:mosaic?1080:1350;
-  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext("2d",{alpha:false});
-  ctx.fillStyle="#f7f3e9";ctx.fillRect(0,0,width,height);
-  // Papel com textura pontilhada discreta.
-  ctx.fillStyle="rgba(170,155,130,.13)";
-  for(let y=18;y<height;y+=28)for(let x=18;x<width;x+=28)ctx.fillRect(x,y,2,2);
-
-  if(annual){
-    const daysDone=[...dayEntries.values()].filter(e=>e.year===TARGET_YEAR&&e.index!==366&&e.image).length;
-    drawShareHeader(ctx,width,"2027 em imagens",`${daysDone} dias registrados • uma história construída dia a dia`,78);
-    const cols=2,margin=42,gap=22,cardW=(width-margin*2-gap)/2,cardH=242,top=280;
-    for(let month=0;month<12;month++){
-      const col=month%2,row=Math.floor(month/2),x=margin+col*(cardW+gap),y=top+row*(cardH+gap);
-      roundedRect(ctx,x,y,cardW,cardH,15,"#fffdf8","#e1d8c8");
-      ctx.fillStyle="#1648b7";ctx.font="bold 25px Georgia";ctx.fillText(MONTHS[month].toUpperCase(),x+15,y+32);
-      const records=shareMonthRecords(month),done=records.filter(r=>r.entry?.image);
-      ctx.fillStyle="#74716b";ctx.font="bold 14px Arial";ctx.fillText(`${done.length}/${records.length} dias`,x+cardW-86,y+30);
-      const first=new Date(TARGET_YEAR,month,1,12),offset=first.getDay(),total=records.length;
-      const gx=x+12,gy=y+48,cellW=(cardW-24)/7,cellH=27;
-      ["D","S","T","Q","Q","S","S"].forEach((d,i)=>{ctx.fillStyle="#8c8578";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText(d,gx+i*cellW+cellW/2,gy+10);});
-      ctx.textAlign="left";
-      for(let d=1;d<=total;d++){
-        const k=offset+d-1,col2=k%7,row2=Math.floor(k/7),cx=gx+col2*cellW,cy=gy+14+row2*cellH;
-        roundedRect(ctx,cx+1,cy,cellW-3,cellH-2,3,"#faf7f0","#eee7da");
-        const ent=getDayEntry(new Date(TARGET_YEAR,month,d,12));
-        if(ent?.image){
-          try{const bm=await bitmapForShare(ent.image);drawContained(ctx,bm.image,cx+cellW/2-10,cy+2,20,19);closeShareBitmap(bm);}
-          catch{ctx.fillStyle="#ef633b";ctx.beginPath();ctx.arc(cx+cellW/2,cy+cellH/2,4,0,Math.PI*2);ctx.fill();}
-        }else{ctx.fillStyle="#756f65";ctx.font="10px Arial";ctx.textAlign="center";ctx.fillText(String(d),cx+cellW/2,cy+16);}
-      }
-    }
-    ctx.textAlign="center";ctx.fillStyle="#74716b";ctx.font="italic 20px Georgia";ctx.fillText("365 dias. 365 possibilidades. Sua história.",width/2,height-36);ctx.textAlign="left";
-    return canvas;
-  }
-
-  if(mosaic){
-    const records=shareMonthRecords(currentMonth).filter(r=>r.entry?.image);
-    drawShareHeader(ctx,width,MONTHS[currentMonth]+" "+TARGET_YEAR,"MEU MÊS EM REGISTROS",52);
-    if(!records.length){ctx.textAlign="center";ctx.fillStyle="#81796d";ctx.font="28px Georgia";ctx.fillText("As primeiras lembranças deste mês ainda estão por vir.",width/2,560);ctx.textAlign="left";return canvas;}
-    const max=20,shown=records.slice(0,max),cols=4,margin=45,gap=12,cellW=(width-margin*2-gap*(cols-1))/cols,cellH=165,top=230;
-    for(let i=0;i<shown.length;i++){
-      const r=shown[i],x=margin+(i%cols)*(cellW+gap),y=top+Math.floor(i/cols)*(cellH+gap);
-      roundedRect(ctx,x,y,cellW,cellH,12,"#fffdf8","#e1d8c8");
-      ctx.fillStyle="#1648b7";ctx.font="bold 17px Arial";ctx.fillText(String(r.day).padStart(2,"0")+"/"+String(currentMonth+1).padStart(2,"0"),x+10,y+23);
-      try{const bm=await bitmapForShare(r.entry.image);drawContained(ctx,bm.image,x+45,y+20,cellW-90,cellH-46);closeShareBitmap(bm);}catch{}
-      if(includeCaptions&&r.entry.note){ctx.fillStyle="#514d46";ctx.font="12px Arial";const caption=r.entry.note.replace(/\s+/g," ").slice(0,25);ctx.fillText(caption,x+10,y+cellH-10);}
-    }
-    ctx.textAlign="center";ctx.fillStyle="#74716b";ctx.font="16px Arial";
-    ctx.fillText(`${records.length} lembranças registradas${records.length>max?" • +"+(records.length-max)+" momentos":""}`,width/2,height-30);ctx.textAlign="left";
-    return canvas;
-  }
-
-  const records=shareMonthRecords(currentMonth),offset=new Date(TARGET_YEAR,currentMonth,1,12).getDay();
-  const rows=Math.ceil((offset+records.length)/7),margin=46,gap=7,gridW=width-margin*2,cellW=(gridW-gap*6)/7;
-  const gridTop=story?465:295,gridBottom=height-(story?150:95),cellH=Math.min((gridBottom-gridTop-gap*(rows-1))/rows,story?225:164);
-  drawShareHeader(ctx,width,MONTHS[currentMonth].toUpperCase()+" "+TARGET_YEAR,story?"MEU MÊS EM IMAGENS":"UM CALENDÁRIO DE PEQUENAS MEMÓRIAS",story?88:45);
-  ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"].forEach((d,i)=>{ctx.fillStyle="#81796d";ctx.font="bold 16px Arial";ctx.textAlign="center";ctx.fillText(d,margin+i*(cellW+gap)+cellW/2,gridTop-15);});
-  ctx.textAlign="left";
-  for(const r of records){
-    const k=offset+r.day-1,col=k%7,row=Math.floor(k/7),x=margin+col*(cellW+gap),y=gridTop+row*(cellH+gap);
-    const fill=r.holiday?(r.holiday.kind==="facultative"?"#edf3ff":"#fff4e5"):"#fffdf8";
-    roundedRect(ctx,x,y,cellW,cellH,10,fill,"#e1d8c8");
-    ctx.fillStyle="#514d46";ctx.font="bold 19px Arial";ctx.fillText(String(r.day),x+9,y+24);
-    if(r.entry?.image){
-      try{const bm=await bitmapForShare(r.entry.image);const size=Math.min(cellW-24,cellH*(story ? 0.62 : 0.58));drawContained(ctx,bm.image,x+(cellW-size)/2,y+(story?36:30),size,size);closeShareBitmap(bm);}catch{}
-      if(includeCaptions&&r.entry.note){ctx.fillStyle="#514d46";ctx.font=story?"13px Arial":"10px Arial";ctx.textAlign="center";ctx.fillText(r.entry.note.replace(/\s+/g," ").slice(0,story?24:18),x+cellW/2,y+cellH-8,cellW-10);ctx.textAlign="left";}
-    }
-    if(r.holiday){ctx.fillStyle=r.holiday.kind==="facultative"?"#477ac7":"#e58a33";ctx.beginPath();ctx.arc(x+cellW-12,y+12,4,0,Math.PI*2);ctx.fill();}
-  }
-  const count=records.filter(r=>r.entry?.image).length;
-  ctx.textAlign="center";ctx.fillStyle="#74716b";ctx.font=story?"20px Georgia":"16px Georgia";ctx.fillText(`${count} dias registrados • UM CLICK POR DIA • 2027`,width/2,height-38);ctx.textAlign="left";
-  return canvas;
-}
-async function generateSharePreview(){
-  const btn=$("generateShareBtn");btn.disabled=true;$("shareStatus").textContent="Montando seus selos e organizando o calendário...";
-  try{
-    const canvas=await generateShareCanvas($("shareFormat").value,$("shareCaptions").checked);
-    shareBlob=await canvasToPng(canvas);sharePreviewUrl=URL.createObjectURL(shareBlob);
-    $("sharePreview").src=sharePreviewUrl;$("sharePreviewWrap").classList.remove("hidden");
-    $("downloadShareBtn").disabled=false;$("nativeShareBtn").disabled=false;
-    $("shareStatus").textContent="Imagem pronta! Você pode compartilhar diretamente ou baixar o PNG.";
-  }catch(error){console.error(error);$("shareStatus").textContent="Não foi possível gerar a imagem. Tente novamente.";}
-  finally{btn.disabled=false;}
-}
-function downloadShareImage(){
-  if(!shareBlob)return;
-  const format=$("shareFormat").value,filename=format==="year"?"um-click-por-dia-retrospectiva-2027.png":`um-click-por-dia-${MONTHS[currentMonth].toLowerCase()}-2027-${format}.png`;
-  const url=URL.createObjectURL(shareBlob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-async function shareGeneratedImage(){
-  if(!shareBlob)return;
-  const format=$("shareFormat").value,filename=format==="year"?"um-click-por-dia-retrospectiva-2027.png":`um-click-por-dia-${MONTHS[currentMonth].toLowerCase()}-2027.png`;
-  const file=new File([shareBlob],filename,{type:"image/png"});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:"Um Click por Dia",text:format==="year"?"Meu ano de 2027 em imagens.":"Meu mês em imagens • "+MONTHS[currentMonth]+" de 2027"});$("shareStatus").textContent="Compartilhamento concluído.";}
-    catch(error){if(error.name!=="AbortError"){$("shareStatus").textContent="O compartilhamento não foi concluído. Você ainda pode baixar o PNG.";}}
-  }else{$("shareStatus").textContent="Este navegador não compartilha arquivos diretamente. Use BAIXAR PNG e envie a imagem pelo aplicativo desejado.";downloadShareImage();}
-}
-
-function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function printHolidayLabel(date){const h=HOLIDAYS[isoDate(date)];return h?`${h.name} • ${h.scope}`:"";}
-async function exportAlbumPdf(){
-  const printWindow=window.open("about:blank","_blank");
-  if(!printWindow){toast("Permita a abertura de pop-ups para exportar o PDF.");return;}
-  printWindow.document.open();
-  printWindow.document.write("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Preparando Um Click por Dia 2027</title></head><body style='font:16px Arial;padding:32px;color:#222'>Preparando seu calendário e suas memórias…</body></html>");
-  printWindow.document.close();toast("Preparando o álbum completo para PDF…");
-  try{
-    const pages=[],photoCache=new Map();
-    async function photoFor(date,entry){if(!entry?.image)return null;const key=isoDate(date);if(!photoCache.has(key))photoCache.set(key,await imageDataUrl(entry.image));return photoCache.get(key);}
-    pages.push(`<section class="paper-page cover-print"><div class="cover-brand-print">UM CLICK POR DIA</div><div class="cover-stamp">●</div><h1>UM<br><span>CLICK</span><br>POR DIA</h1><p class="cover-subline">365 DIAS • 365 REGISTROS • 365 MEMÓRIAS</p><div class="cover-year">2027</div><p class="cover-tag">OBSERVE • FOTOGRAFE • GUARDE</p><footer>365 dias. 365 possibilidades. Sua história.</footer></section>`);
-    for(let month=0;month<12;month++){
-      const first=new Date(TARGET_YEAR,month,1,12),days=new Date(TARGET_YEAR,month+1,0,12).getDate(),offset=first.getDay();
-      const count=Array.from({length:days},(_,i)=>getDayEntry(new Date(TARGET_YEAR,month,i+1,12))).filter(e=>e?.image).length;
-      const cells=Array(offset).fill('<div class="print-day print-blank"></div>');
-      for(let day=1;day<=days;day++){
-        const date=new Date(TARGET_YEAR,month,day,12),ent=getDayEntry(date),photo=await photoFor(date,ent),holiday=HOLIDAYS[isoDate(date)];
-        cells.push(`<div class="print-day ${holiday?.kind||""}"><b>${day}</b>${photo?`<img src="${photo}" alt="Memória do dia ${day}">`:""}${holiday?`<i title="${escapeHTML(holiday.name)}"></i>`:""}</div>`);
-      }
-      pages.push(`<section class="paper-page month-print"><header><span>UM CLICK POR DIA</span><span>2027 • ${String(month+1).padStart(2,"0")}/12</span></header><div class="month-print-title"><small>MEU CALENDÁRIO DE MEMÓRIAS</small><h2>${MONTHS[month]}</h2><p>${count} de ${days} dias registrados</p></div><div class="print-weekdays">${["DOM","SEG","TER","QUA","QUI","SEX","SÁB"].map(d=>`<span>${d}</span>`).join("")}</div><div class="print-month-grid">${cells.join("")}</div><footer><span>Pequenos instantes, grandes lembranças</span><span>${String(month+1).padStart(2,"0")}</span></footer></section>`);
-    }
-    for(let i=0;i<365;i++){
-      const date=new Date(TARGET_YEAR,0,i+1,12),ent=getDayEntry(date),photo=await photoFor(date,ent),holiday=printHolidayLabel(date);
-      const visual=photo?`<img class="stamp-image-print" src="${photo}" alt="Memória do dia ${i+1}">`:`<div class="empty-stamp-print"><span>＋</span><strong>Guarde uma lembrança deste dia</strong><small>Este espaço está esperando por uma fotografia.</small></div>`;
-      pages.push(`<section class="paper-page daily-print"><header><span>UM CLICK POR DIA</span><span>2027 • ${String(i+1).padStart(3,"0")}/365</span></header><div class="date-print"><small>REGISTRO ${String(i+1).padStart(3,"0")} DE 365</small><h2>${escapeHTML(longDate(date))}</h2></div>${holiday?`<div class="holiday-print">${escapeHTML(holiday)}</div>`:""}<div class="daily-print-prompt"><small>O QUE MERECE SER LEMBRADO?</small><p>Uma cena, uma pessoa, uma descoberta ou um detalhe que fez este dia valer a pena.</p></div><div class="photo-frame">${visual}</div><div class="note-print"><small>MINHA LEMBRANÇA</small><p>${escapeHTML(ent?.note||" ").replace(/\n/g,"<br>")}</p></div><footer><span>365 dias. 365 possibilidades.</span><span>${String(i+1).padStart(3,"0")}</span></footer></section>`);
-    }
-    for(const theme of THEME_PAGES){
-      const page=freePages.find(p=>p.id===theme.id),photos=await Promise.all((page?.photos||[]).map(imageDataUrl));
-      const photoHTML=photos.length?photos.map(src=>`<img class="free-print-photo" src="${src}" alt="Fotografia temática">`).join(""):`<div class="empty-stamp-print"><span>＋</span><strong>Suas imagens entram aqui</strong></div>`;
-      pages.push(`<section class="paper-page extra-print"><header><span>PÁGINA TEMÁTICA</span><span>✦</span></header><div class="extra-title"><small>UM CONVITE PARA REUNIR MEMÓRIAS</small><h2>${escapeHTML(theme.title)}</h2><p>${escapeHTML(theme.description)}</p><ul class="print-prompts">${theme.prompts.map(p=>`<li>${escapeHTML(p)}</li>`).join("")}</ul></div><div class="free-print-grid">${photoHTML}</div><div class="note-print"><small>MINHA HISTÓRIA</small><p>${escapeHTML(page?.note||" ").replace(/\n/g,"<br>")}</p></div><footer><span>Um Click por Dia • 2027</span><span>✦</span></footer></section>`);
-    }
-    const legacyPages=freePages.filter(p=>p.kind!=="theme"&&!THEME_PAGES.some(t=>t.id===p.id));
-    for(let i=0;i<legacyPages.length;i++){
-      const page=legacyPages[i],photos=await Promise.all((page.photos||[]).map(imageDataUrl));
-      const photoHTML=photos.length?photos.map(src=>`<img class="free-print-photo" src="${src}" alt="Foto da coleção">`).join(""):`<div class="empty-stamp-print"><span>＋</span><strong>Adicione suas lembranças</strong></div>`;
-      pages.push(`<section class="paper-page free-print-page"><header><span>COLEÇÃO EXTRA</span><span>${String(i+1).padStart(2,"0")}</span></header><div class="extra-title"><small>SEM REGRAS, SEM LIMITE</small><h2>${escapeHTML(page.title||"Uma coleção de lembranças")}</h2></div><div class="free-print-grid">${photoHTML}</div><div class="note-print"><small>MINHA HISTÓRIA</small><p>${escapeHTML(page.note||" ").replace(/\n/g,"<br>")}</p></div><footer><span>Um Click por Dia • 2027</span><span>✦</span></footer></section>`);
-    }
-    const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Um Click por Dia • 2027</title><style>
-      @page{size:A5 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#ddd;color:#171717;font-family:Arial,Helvetica,sans-serif}.help{max-width:760px;margin:18px auto;padding:14px 18px;background:#fff;border-radius:10px;font:14px/1.5 Arial;color:#333}
-      .paper-page{width:148mm;height:210mm;position:relative;overflow:hidden;margin:12px auto;padding:11mm 11mm 10mm;background:#f7f3e9;background-image:radial-gradient(rgba(180,165,140,.18) .5px,transparent .5px);background-size:8px 8px;page-break-after:always;break-after:page;display:flex;flex-direction:column;box-shadow:0 3px 16px #0002}.paper-page:after{content:"";position:absolute;top:0;left:0;width:5mm;height:100%;background:linear-gradient(90deg,rgba(50,38,22,.12),transparent);pointer-events:none}
-      .paper-page header,.paper-page footer{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#81796d;font-size:8pt;font-weight:bold;letter-spacing:.1em;text-transform:uppercase}.paper-page header{border-bottom:1px solid #d9d0c0;padding-bottom:5mm}.paper-page footer{margin-top:auto;border-top:1px solid #d9d0c0;padding-top:4mm;font-family:Georgia,serif;font-style:italic;font-weight:normal;letter-spacing:0;text-transform:none}
-      .cover-print{justify-content:center;align-items:center;text-align:center;padding:17mm}.cover-print .cover-brand-print{font-weight:900;color:#1648b7;letter-spacing:.2em;font-size:11pt}.cover-stamp{margin:20mm 0 10mm;width:27mm;height:27mm;border:2mm dashed #ef633b;border-radius:6mm;display:grid;place-items:center;color:#1648b7;font-size:27pt;background:#fff}.cover-print h1{font-size:36pt;line-height:.85;letter-spacing:-.07em;margin:0;font-weight:1000}.cover-print h1 span{color:#1648b7}.cover-subline{font-size:8pt;letter-spacing:.13em;font-weight:bold;margin:10mm 0}.cover-year{font-family:Georgia,serif;font-size:40pt;color:#1648b7;font-weight:bold}.cover-tag{background:#f5d65b;padding:3mm 5mm;font-weight:bold;letter-spacing:.12em;font-size:9pt}.cover-print footer{position:absolute;bottom:15mm;color:#777;font:italic 10pt Georgia}
-      .month-print-title{margin:8mm 0 5mm}.month-print-title small{font-size:8pt;letter-spacing:.15em;font-weight:900;color:#8b8275}.month-print-title h2{margin:2mm 0;font:bold 30pt Georgia;color:#1648b7;text-transform:uppercase}.month-print-title p{font-size:9pt;color:#70695f;margin:0}.print-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2mm;margin:3mm 0 1mm}.print-weekdays span{text-align:center;font-size:7pt;font-weight:bold;color:#81796d}.print-month-grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:22mm;gap:2mm;flex:1}.print-day{position:relative;border:.25mm solid #ded6c8;background:#fffdf8;border-radius:1.5mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.print-day b{position:absolute;left:1.5mm;top:1mm;font-size:7pt;color:#6e675d;z-index:1}.print-day img{width:16mm;height:16mm;object-fit:contain;margin-top:2mm}.print-day.holiday{background:#fff4e5;border-color:#e9a45e}.print-day.facultative{background:#edf3ff;border-color:#9db8e4}.print-day i{position:absolute;right:1.5mm;top:1.5mm;width:1.5mm;height:1.5mm;border-radius:50%;background:#e58a33}
-      .daily-print .date-print{margin:9mm 0 4mm}.date-print small,.daily-print-prompt small,.note-print small,.extra-title small{font-size:8pt;letter-spacing:.15em;font-weight:900;color:#8b8275}.date-print h2{margin:2mm 0;font-size:19pt;letter-spacing:-.04em;text-transform:capitalize}.daily-print-prompt{background:#fffdf8;border:1px solid #e1d8c8;padding:4mm;margin-bottom:4mm}.daily-print-prompt p{font-size:9pt;color:#70695f;line-height:1.4;margin:2mm 0 0}.holiday-print{align-self:flex-start;margin-bottom:4mm;padding:2mm 3mm;border-radius:2mm;background:#fff0d9;color:#94561d;font-size:8pt;font-weight:bold}
-      .photo-frame{flex:1;min-height:0;display:grid;place-items:center;padding:4mm 0}.stamp-image-print{max-width:105mm;max-height:105mm;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 3mm 2mm #0002)}.empty-stamp-print{width:95mm;height:95mm;max-width:100%;max-height:100%;border:2mm dashed #d4cbbd;background:#fffdf8;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#1648b7;gap:3mm;padding:6mm}.empty-stamp-print span{font-size:25pt}.empty-stamp-print strong{font-size:11pt}.empty-stamp-print small{font-size:8pt;color:#898174}
-      .note-print{min-height:19mm;margin-top:3mm;border-top:1px dashed #d3c9b8;padding-top:4mm}.note-print p{font-family:Georgia,serif;font-size:10pt;line-height:1.45;margin:2mm 0 0;white-space:normal}.extra-title{margin:11mm 0 6mm}.extra-title h2{font-size:27pt;line-height:.96;letter-spacing:-.06em;margin:4mm 0}.extra-title p{font-size:11pt;line-height:1.5;color:#70695f}.print-prompts{font-size:9pt;color:#70695f;line-height:1.5;padding-left:5mm}.free-print-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7mm;margin:9mm 0;align-content:start}.free-print-photo{width:100%;height:52mm;object-fit:contain;filter:drop-shadow(0 2mm 2mm #0002)}.free-print-page .note-print{margin-top:auto}
-      .help strong{color:#1648b7}@media print{html,body{background:#fff}.help{display:none}.paper-page{margin:0;box-shadow:none;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper-page:last-child{page-break-after:auto;break-after:auto}}
-      </style></head><body><div class="help"><strong>Seu álbum está pronto.</strong> Na janela de impressão, escolha <b>Salvar como PDF</b>, papel <b>A5</b>, margens <b>Nenhuma</b> e ative os gráficos de plano de fundo para preservar as cores e a textura.</div>${pages.join("")}</body></html>`;
-    let printed=false;const printNow=()=>{if(printed)return;printed=true;try{printWindow.focus();printWindow.print();}catch(err){console.warn("Print dialog",err);}};
-    printWindow.addEventListener("load",()=>setTimeout(printNow,700),{once:true});printWindow.document.open();printWindow.document.write(html);printWindow.document.close();setTimeout(printNow,2200);
-    toast(`Álbum preparado: ${pages.length} páginas, incluindo os 12 calendários mensais e os registros diários.`);
-  }catch(err){console.error(err);try{printWindow.close();}catch(_){}toast("Não foi possível preparar o PDF. Confira o espaço disponível no dispositivo.");}
-}
-
-function setupYearSelect(){
-  const sel=$("yearSelect");sel.innerHTML="";
-  const o=document.createElement("option");o.value=TARGET_YEAR;o.textContent=TARGET_YEAR;sel.appendChild(o);
-  sel.value=String(TARGET_YEAR);sel.disabled=true;
+    const data=JSON.parse(await file.text());if(!Array.isArray(data.days)||!Array.isArray(data.freePages))throw new Error("Formato inválido");
+    for(const entry of data.days){if(typeof entry.image==="string")entry.image=dataURLToBlob(entry.image);await dbPut("days",entry);}
+    for(const page of data.freePages){if(Array.isArray(page.photos))page.photos=page.photos.map(x=>typeof x==="string"?dataURLToBlob(x):x);await dbPut("freePages",page);}
+    dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");await ensureThemePages();renderCalendar();updateProgress();if(currentView==="themes")renderThemes();if(currentView==="extras")renderFreePages();toast("Backup restaurado com sucesso.");
+  }catch(e){console.error(e);toast("Não foi possível restaurar este backup.");}
 }
 function bindEvents(){
-  $("openBookBtn").addEventListener("click",()=>{const cover=document.querySelector(".cover");cover.classList.add("opening");setTimeout(()=>{$("coverScreen").classList.remove("active");$("bookScreen").classList.add("active");cover.classList.remove("opening");renderAll();},520);});
-  document.querySelectorAll(".tab-button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
-  $("prevMonthBtn").addEventListener("click",()=>{if(currentMonth===0)return;pageTurn(()=>{currentMonth--;const last=new Date(bookYear,currentMonth+1,0).getDate();selectedDate=new Date(bookYear,currentMonth,Math.min(selectedDate.getDate(),last),12);},"back");});
-  $("nextMonthBtn").addEventListener("click",()=>{if(currentMonth===11)return;pageTurn(()=>{currentMonth++;const last=new Date(bookYear,currentMonth+1,0).getDate();selectedDate=new Date(bookYear,currentMonth,Math.min(selectedDate.getDate(),last),12);},"forward");});
-  $("prevDayBtn").addEventListener("click",()=>navigateDay(-1));$("nextDayBtn").addEventListener("click",()=>navigateDay(1));
-  $("backToCalendarBtn").addEventListener("click",()=>pageTurn(()=>{currentView="book";},"back",true));
-  $("shareMonthBtn").addEventListener("click",()=>openShareModal("calendar"));
-  $("shareYearBtn").addEventListener("click",()=>openShareModal("year"));
-  $("closeShareBtn").addEventListener("click",closeShareModal);$("cancelShareBtn").addEventListener("click",closeShareModal);
-  $("shareFormat").addEventListener("change",()=>resetSharePreview());
-  $("shareCaptions").addEventListener("change",()=>resetSharePreview());
-  $("generateShareBtn").addEventListener("click",generateSharePreview);
-  $("downloadShareBtn").addEventListener("click",downloadShareImage);
-  $("nativeShareBtn").addEventListener("click",shareGeneratedImage);
-  $("addPhotoBtn").addEventListener("click",()=>{$("photoInput").click();});
-  $("photoInput").addEventListener("change",e=>{const file=e.target.files[0];openCrop(file,{type:"day",id:entryId(selectedDate)});e.target.value="";});
-  $("freePhotoInput").addEventListener("change",e=>{const files=[...e.target.files];if(files.length)openCrop(files[0],cropTarget);if(files.length>1)toast("Nesta versão, adicione as fotos uma de cada vez para recortar cada selo.");e.target.value="";});
+  $("openBookBtn").addEventListener("click",()=>{$("coverScreen").classList.add("hidden");$("appScreen").classList.add("active");renderCalendar();updateProgress();});
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+  $("prevMonthBtn").addEventListener("click",()=>turnMonth(-1));$("nextMonthBtn").addEventListener("click",()=>turnMonth(1));
+  $("backCalendarBtn").addEventListener("click",closeDay);$("prevDayBtn").addEventListener("click",()=>moveDay(-1));$("nextDayBtn").addEventListener("click",()=>moveDay(1));
+  $("dayNote").addEventListener("input",scheduleNoteSave);$("dayNote").addEventListener("blur",saveDayNote);
+  $("addPhotoBtn").addEventListener("click",()=>{cropTarget={type:"day",id:entryId(selectedDate),date:isoDate(selectedDate)};$("photoInput").click();});
+  $("photoInput").addEventListener("change",e=>{const f=e.target.files[0];if(f)openCrop(f,cropTarget);e.target.value="";});
+  $("freePhotoInput").addEventListener("change",e=>{const f=e.target.files[0];if(f)openCrop(f,cropTarget);if(e.target.files.length>1)toast("Adicione uma fotografia por vez para ajustar cada selo.");e.target.value="";});
   $("removePhotoBtn").addEventListener("click",removeDayPhoto);
-  $("dayNote").addEventListener("change",saveNote);
-  $("newFreePageBtn").addEventListener("click",createFreePage);
   $("closeCropBtn").addEventListener("click",closeCrop);$("cancelCropBtn").addEventListener("click",closeCrop);$("saveCropBtn").addEventListener("click",saveCrop);
   $("zoomRange").addEventListener("input",e=>{cropZoom=Number(e.target.value);$("zoomValue").textContent=cropZoom.toFixed(1).replace(".",",")+"×";drawCrop();});
   const canvas=$("cropCanvas");
-  canvas.addEventListener("pointerdown",e=>{if(!cropImage)return;canvas.setPointerCapture(e.pointerId);dragState={x:e.clientX,y:e.clientY,ox:cropOffset.x,oy:cropOffset.y};canvas.classList.add("dragging");});
+  canvas.addEventListener("pointerdown",e=>{if(!cropImage)return;canvas.setPointerCapture(e.pointerId);dragState={x:e.clientX,y:e.clientY,ox:cropOffset.x,oy:cropOffset.y};});
   canvas.addEventListener("pointermove",e=>{if(!dragState)return;const scale=canvas.width/canvas.getBoundingClientRect().width;cropOffset.x=dragState.ox+(e.clientX-dragState.x)*scale;cropOffset.y=dragState.oy+(e.clientY-dragState.y)*scale;drawCrop();});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>canvas.addEventListener(ev,()=>{dragState=null;canvas.classList.remove("dragging");}));
-  $("exportPdfBtn").addEventListener("click",exportAlbumPdf);
-  $("backupBtn").addEventListener("click",makeBackup);$("restoreBtn").addEventListener("click",()=>$("restoreInput").click());$("restoreInput").addEventListener("change",e=>{if(e.target.files[0])restoreBackup(e.target.files[0]);e.target.value="";});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>canvas.addEventListener(ev,()=>{dragState=null;}));
+  $("shareMonthBtn").addEventListener("click",()=>{$("shareTitle").textContent="Compartilhar "+MONTHS[currentMonth];$("shareModal").classList.add("open");});
+  $("cancelShareBtn").addEventListener("click",()=>$("shareModal").classList.remove("open"));$("confirmShareBtn").addEventListener("click",shareMonth);$("shareYearBtn").addEventListener("click",shareYear);
+  $("exportPdfBtn").addEventListener("click",()=>$("pdfModal").classList.add("open"));$("cancelPdfBtn").addEventListener("click",()=>$("pdfModal").classList.remove("open"));
+  $("pdfCalendarBtn").addEventListener("click",()=>{$("pdfModal").classList.remove("open");exportPDF("calendar");});$("pdfAlbumBtn").addEventListener("click",()=>{$("pdfModal").classList.remove("open");exportPDF("album");});
+  $("newFreePageBtn").addEventListener("click",createFreePage);$("backupBtn").addEventListener("click",makeBackup);$("restoreBtn").addEventListener("click",()=>$("restoreInput").click());
+  $("restoreInput").addEventListener("change",e=>{if(e.target.files[0])restoreBackup(e.target.files[0]);e.target.value="";});
 }
-
 (async function init(){
-  try{db=await openDB();dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");await ensureThemePages();}
-  catch(e){console.error(e);toast("O armazenamento local não está disponível neste navegador.");}
-  selectedDate=initialBookDate();bookYear=TARGET_YEAR;currentMonth=selectedDate.getMonth();
-  setupYearSelect();bindEvents();renderAll();
-  if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(err=>console.warn("SW",err));
+  try{
+    db=await openDB();dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");await ensureThemePages();bindEvents();renderCalendar();updateProgress();
+    if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service Worker:",e));
+  }catch(error){console.error(error);toast("Não foi possível abrir o álbum neste navegador.");}
 })();
 </script>
 </body>
