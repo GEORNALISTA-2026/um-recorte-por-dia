@@ -776,13 +776,83 @@ function drawCrop(){
   }
   ctx.save();ctx.strokeStyle="rgba(100,88,68,.20)";ctx.lineWidth=2;ctx.strokeRect(px+1,py+1,pw-2,ph-2);ctx.restore();
 }
-function openCrop(file,target){
-  if(!file||!file.type.startsWith("image/")){toast("Escolha um arquivo de imagem.");return;}
-  const reader=new FileReader();reader.onload=()=>{
-    const img=new Image();img.onload=()=>{cropImage=img;cropTarget=target;cropZoom=1;cropOffset={x:0,y:0};$("zoomRange").value="1";$("zoomValue").textContent="1,0×";drawCrop();$("cropModal").classList.add("open");};img.onerror=()=>toast("Não foi possível abrir esta imagem.");img.src=reader.result;
-  };reader.onerror=()=>toast("Falha ao ler a imagem.");reader.readAsDataURL(file);
+const HEIC_CONVERTER_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+let heicConverterPromise=null;
+let cropImageObjectUrl=null;
+
+async function isHeicFile(file){
+  const type=(file.type||"").toLowerCase(),name=(file.name||"").toLowerCase();
+  if(type.includes("heic")||type.includes("heif")||/\\.(heic|heif)$/.test(name))return true;
+  try{
+    const bytes=new Uint8Array(await file.slice(0,96).arrayBuffer());
+    let header="";for(let i=0;i<bytes.length;i++)header+=String.fromCharCode(bytes[i]);
+    return header.includes("ftyp")&&/(heic|heix|hevc|hevx|mif1|msf1)/i.test(header);
+  }catch{return false;}
 }
-function closeCrop(){$("cropModal").classList.remove("open");cropImage=null;dragState=null;}
+function loadHeicConverter(){
+  if(typeof window.heic2any==="function")return Promise.resolve(window.heic2any);
+  if(heicConverterPromise)return heicConverterPromise;
+  heicConverterPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src=HEIC_CONVERTER_URL;script.async=true;script.crossOrigin="anonymous";
+    script.onload=()=>typeof window.heic2any==="function"?resolve(window.heic2any):reject(new Error("Conversor HEIC indisponível."));
+    script.onerror=()=>{heicConverterPromise=null;reject(new Error("Não foi possível carregar o conversor HEIC."));};
+    document.head.appendChild(script);
+  });
+  return heicConverterPromise;
+}
+function imageFromBlob(blob){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(blob),img=new Image();
+    img.onload=()=>resolve({image:img,objectUrl:url});
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("O navegador não conseguiu decodificar a imagem."));};
+    img.src=url;
+  });
+}
+async function decodePhotoFile(file,isHeic){
+  if(typeof createImageBitmap==="function"){
+    try{return {image:await createImageBitmap(file),objectUrl:null};}catch(error){}
+  }
+  try{return await imageFromBlob(file);}catch(error){
+    if(!isHeic)throw error;
+  }
+  if(!isHeic)throw new Error("Formato de imagem não compatível.");
+  const converter=await loadHeicConverter();
+  const converted=await converter({blob:file,toType:"image/jpeg",quality:.92});
+  const jpeg=Array.isArray(converted)?converted[0]:converted;
+  if(!jpeg)throw new Error("A conversão HEIC não retornou uma imagem.");
+  if(typeof createImageBitmap==="function"){
+    try{return {image:await createImageBitmap(jpeg),objectUrl:null};}catch(error){}
+  }
+  return imageFromBlob(jpeg);
+}
+function releaseCropImage(){
+  if(cropImage&&typeof cropImage.close==="function")cropImage.close();
+  if(cropImageObjectUrl){URL.revokeObjectURL(cropImageObjectUrl);cropImageObjectUrl=null;}
+  cropImage=null;
+}
+async function openCrop(file,target){
+  if(!file){toast("Escolha uma fotografia.");return;}
+  releaseCropImage();
+  try{
+    const heic=await isHeicFile(file);
+    if(!(file.type||"").toLowerCase().startsWith("image/")&&!heic){toast("Escolha um arquivo de imagem.");return;}
+    const decoded=await decodePhotoFile(file,heic);
+    cropImage=decoded.image;cropImageObjectUrl=decoded.objectUrl||null;
+    cropTarget=target;cropZoom=1;cropOffset={x:0,y:0};
+    $("zoomRange").value="1";$("zoomValue").textContent="1,0×";
+    drawCrop();$("cropModal").classList.add("open");
+  }catch(error){
+    console.warn("Falha ao abrir fotografia:",error);
+    toast(heicErrorMessage(file));
+  }
+}
+function heicErrorMessage(file){
+  const type=(file.type||"").toLowerCase(),name=(file.name||"").toLowerCase();
+  if(type.includes("heic")||type.includes("heif")||/\\.(heic|heif)$/.test(name))return "Não foi possível converter esta foto HEIC. Conecte-se à internet e tente novamente.";
+  return "Não foi possível decodificar esta imagem. Tente uma cópia em JPG ou PNG.";
+}
+function closeCrop(){$("cropModal").classList.remove("open");releaseCropImage();dragState=null;}
 function cropToBlob(){return new Promise(resolve=>$("cropCanvas").toBlob(resolve,"image/png",.95));}
 async function saveCrop(){
   if(!cropImage)return;
