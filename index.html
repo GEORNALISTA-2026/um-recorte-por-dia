@@ -166,7 +166,8 @@ const HOLIDAYS = {
   "2027-12-31": { name:"Véspera de Ano-Novo", scope:"Ponto facultativo (decreto anual a publicar)", kind:"facultative" }
 };
 
-let db=null, dayEntries=new Map(), freePages=[], selectedDate=new Date(TARGET_YEAR,0,1,12), currentMonth=0, currentView="calendar";
+function initialAlbumDate(){const now=new Date();if(now.getFullYear()<TARGET_YEAR)return new Date(TARGET_YEAR,0,1,12);if(now.getFullYear()>TARGET_YEAR)return new Date(TARGET_YEAR,11,31,12);return new Date(TARGET_YEAR,now.getMonth(),now.getDate(),12);}
+let db=null, dayEntries=new Map(), freePages=[], selectedDate=initialAlbumDate(), currentMonth=selectedDate.getMonth(), currentView="calendar";
 let cropImage=null,cropImageObjectUrl=null,cropTarget={type:"day",id:null},cropZoom=1,cropOffset={x:0,y:0},dragState=null;
 let temporaryUrls=[],noteTimer=null,heicConverterPromise=null;
 const $=id=>document.getElementById(id);
