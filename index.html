@@ -477,13 +477,14 @@ async function makeBackup(){
     const days=await dbGetAll("days"),pages=await dbGetAll("freePages");
     for(const e of days)if(e.image)e.image=await blobToDataURL(e.image);
     for(const p of pages)if(p.photos)p.photos=await Promise.all(p.photos.map(x=>x?blobToDataURL(x):null));
-    const data={app:"UM CLICK POR DIA",year:TARGET_YEAR,createdAt:new Date().toISOString(),days:days,freePages:pages};
-    downloadBlob(new Blob([JSON.stringify(data)],{type:"application/json"}),"um-click-por-dia-backup-2027.json");toast("Backup criado.");
+    const data={app:"UM CLICK POR DIA",legacyApp:"Um Click por Dia",version:3,year:TARGET_YEAR,createdAt:new Date().toISOString(),days:days,freePages:pages};
+    const filename="um-click-por-dia-backup-"+new Date().toISOString().slice(0,10)+".json";downloadBlob(new Blob([JSON.stringify(data)],{type:"application/json"}),filename);toast("Backup criado.");
   }catch(e){console.error(e);toast("Não foi possível criar o backup.");}
 }
 async function restoreBackup(file){
   try{
-    const data=JSON.parse(await file.text());if(!Array.isArray(data.days)||!Array.isArray(data.freePages))throw new Error("Formato inválido");
+    const data=JSON.parse(await file.text());const acceptedApps=["UM CLICK POR DIA","Um Click por Dia","Um Recorte por Dia"];if(!acceptedApps.includes(data.app)||!Array.isArray(data.days)||!Array.isArray(data.freePages))throw new Error("Formato inválido");
+    if(!confirm("Restaurar este backup? Os registros com a mesma data e as páginas com o mesmo identificador serão substituídos. Os demais dados locais serão mantidos."))return;
     for(const entry of data.days){if(typeof entry.image==="string")entry.image=dataURLToBlob(entry.image);await dbPut("days",entry);}
     for(const page of data.freePages){if(Array.isArray(page.photos))page.photos=page.photos.map(x=>typeof x==="string"?dataURLToBlob(x):x);await dbPut("freePages",page);}
     dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");await ensureThemePages();renderCalendar();updateProgress();if(currentView==="themes")renderThemes();if(currentView==="extras")renderFreePages();toast("Backup restaurado com sucesso.");
