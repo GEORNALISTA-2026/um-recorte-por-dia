@@ -1,67 +1,63 @@
-# Um Recorte por Dia
+# UM CLICK POR DIA
 
-Primeiro protótipo de um livro digital de memórias com 365 desafios diários.
+Calendário visual e álbum digital de memórias para 2027. A proposta é simples: registrar livremente, com uma fotografia e uma legenda, algo que tenha marcado cada dia do ano.
 
-## O que já funciona
+## Experiência
 
-- Capa ilustrada e navegação para o livro.
-- Calendário mensal com seleção dos dias e miniaturas dos recortes já colados.
-- 365 desafios diários em português. Os primeiros 24 preservam as propostas do material de referência.
-- Editor de recorte: escolha uma foto, arraste para enquadrar, ajuste o zoom e gere um selo postal com meias-luas semicirculares recortadas nas quatro bordas e janela retangular central para a foto.
-- Legenda pessoal em cada dia.
-- 12 desafios especiais.
-- Páginas livres com título, legenda e várias imagens, adicionadas uma de cada vez.
-- Calendário fixo de 2027, de 1º de janeiro a 31 de dezembro (365 dias).
-- Feriados nacionais e feriados locais do Rio de Janeiro/RJ destacados por categoria; pontos facultativos aparecem em cor separada.
-- Backup e restauração dos dados em arquivo JSON.
-- PWA instalável e cache básico para uso offline após a primeira visita.
+- Capa com a identidade **UM CLICK POR DIA**.
+- Calendário de mesa: um mês por página, com animação de virar folha.
+- Cada dia abre uma página individual para fotografia e legenda. Não há desafios diários obrigatórios.
+- Fotografias apresentadas em moldura de selo postal com bordas perfuradas.
+- Progresso anual e mensal dos dias registrados.
+- Feriados nacionais e feriados estaduais/municipais do Rio de Janeiro/RJ, com pontos facultativos identificados separadamente.
+- Duas páginas temáticas opcionais: **Pessoas e afetos** e **Lugares e descobertas**.
+- Coleções extras antigas preservadas.
+- Compartilhamento de imagem do calendário mensal, mosaico de lembranças, Story vertical e retrospectiva anual. No mês de dezembro, o botão **Meu ano em imagens** reúne os 12 mini-calendários.
+- Exportação do álbum completo em PDF A5: capa, 12 calendários mensais, 365 páginas diárias, duas páginas temáticas e coleções extras.
+- Backup e restauração em JSON. Backups antigos do nome “Um Recorte por Dia” continuam aceitos.
+- Importação de JPEG, PNG e outros formatos compatíveis com o navegador. Fotos HEIC/HEIF são convertidas localmente no navegador quando necessário.
 
-## Como testar no computador
+## Publicar no GitHub Pages
 
-O app usa IndexedDB e Service Worker. Para testar como PWA, sirva esta pasta por HTTPS ou em `localhost`.
+1. Mantenha todos os arquivos na raiz do repositório.
+2. Em **Settings → Pages**, selecione a branch `main` e a pasta `/(root)`.
+3. Abra o endereço HTTPS publicado.
+4. No celular, use **Adicionar à Tela de Início** (iPhone/Safari) ou **Instalar app** (Android/Chrome).
 
-Com Python 3, dentro desta pasta:
+## Instalação após a mudança de nome
+
+O nome do PWA foi alterado para **Um Click**. Alguns sistemas mantêm o nome da instalação anterior. Depois que a versão nova estiver publicada, atualize o aplicativo instalado; se o nome antigo continuar no ícone, remova apenas o atalho da tela inicial e adicione novamente pelo navegador. Isso não apaga os dados do IndexedDB, mas faça um backup por segurança antes de qualquer manutenção.
+
+## Testar no computador
+
+Com Python 3, dentro da pasta:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Abra `http://localhost:8000` no navegador.
+Abra `http://localhost:8000`. Para testar instalação PWA e Service Worker, use HTTPS ou localhost.
 
-## Como publicar no GitHub Pages
+## Armazenamento e privacidade
 
-1. Crie um repositório no GitHub.
-2. Envie todos os arquivos desta pasta para a raiz do repositório.
-3. Em **Settings → Pages**, escolha a branch principal e a pasta `/ (root)`.
-4. Acesse a URL publicada em HTTPS.
-5. No celular, use **Adicionar à Tela de Início** (iOS/Safari) ou **Instalar app** (Android/Chrome), conforme o navegador.
+Fotografias, legendas, páginas temáticas e coleções ficam no IndexedDB do navegador e neste dispositivo/perfil. Não existe sincronização em nuvem nem envio automático das fotografias. A conversão HEIC/HEIF ocorre no navegador; a biblioteca conversora pode ser baixada do jsDelivr, mas os arquivos de imagem não são enviados para um serviço de conversão. Faça backups periódicos em JSON.
 
-## Importação de fotografias\n\nO editor tenta abrir imagens comuns diretamente e converte arquivos HEIC/HEIF para JPEG no próprio navegador. O conversor HEIC é carregado do jsDelivr na primeira utilização; quando o navegador está offline e o conversor ainda não foi armazenado no cache, a conversão pode não estar disponível. As fotografias não são enviadas ao serviço de conversão.\n\n## Armazenamento e privacidade
+**Importante:** não limpe os dados do navegador nem desinstale os dados do site sem antes exportar um backup.
 
-As fotos e os textos ficam no IndexedDB do navegador, neste dispositivo e neste perfil do navegador. Não existe conta, sincronização em nuvem ou envio automático das imagens. Limpar os dados do navegador pode apagar o livro, por isso o botão de backup deve ser usado periodicamente.
+## Compartilhamento
 
-## Limitações conhecidas desta primeira versão
+O botão **Compartilhar mês** oferece:
+- Calendário mensal (4:5), com as fotografias posicionadas nos dias.
+- Mosaico de lembranças (1:1).
+- Story vertical (9:16).
+- Retrospectiva do ano (12 mini-calendários), disponível também pelo botão especial de dezembro.
 
-- A página livre recebe as fotos uma a uma, para que cada uma possa ser recortada individualmente.
-- A edição permite arrastar e ajustar zoom; controles de rotação, filtros e colagem com várias fotos numa mesma página podem entrar numa próxima etapa.
-- Exportação do álbum completo para PDF via janela de impressão do navegador. Escolha “Salvar como PDF”, papel A5, margens nenhuma e gráficos de plano de fundo ativados.
-- Este protótipo não sincroniza o conteúdo entre aparelhos.
+Em aparelhos e navegadores compatíveis, o app abre o menu nativo de compartilhamento. Caso o compartilhamento de arquivos não esteja disponível, é possível baixar o PNG e anexá-lo manualmente no WhatsApp, Instagram ou outro aplicativo.
 
+## Estrutura de dados
 
-## Álbum 2027 e calendário
+O app mantém o mesmo banco IndexedDB e os mesmos object stores (`days` e `freePages`) da versão anterior. Os registros diários existentes não são apagados. As duas páginas temáticas são adicionadas como registros especiais no object store `freePages`, sem migração destrutiva.
 
-O livro abre em 1º de janeiro de 2027 e não permite trocar de ano. O calendário considera feriados nacionais e os feriados municipais/estaduais aplicáveis ao Rio de Janeiro/RJ. Os pontos facultativos previstos no calendário consultado ficam marcados separadamente e podem depender de decreto anual.
+## Calendário
 
-A navegação entre dias e meses usa uma animação de folha virando. A exportação organiza a capa, as 365 páginas diárias, os 12 desafios especiais e todas as páginas livres criadas pelo usuário em formato A5.
-
-### Referências de calendário consultadas
-
-- Governo do Estado do Rio de Janeiro / Rioprevidência, Plano de Trabalho Anual 2027, quadro “Feriados e pontos facultativos de 2027”: https://www.rj.gov.br/rioprevidencia/sites/default/files/arquivos_pagina_basica/CONAD%202027%20-%20Plano%20de%20Trabalho%20Anual.pdf
-- INPI, Portaria INPI/PR nº 570, de 15 de dezembro de 2026, anexo de feriados regionais de 2027: https://www.gov.br/inpi/pt-br/central-de-conteudo/noticias/inpi-divulga-calendario-de-feriados-e-pontos-facultativos-regionais-de-2027/2026pr_570_divulga_os_dias_de_feriados_e_estabelece_os_dias_de_ponto_facultativo_regionais_no_ano_de_2027.pdf/@@download/file
-
-
-## Moldura postal
-
-As fotografias usam uma moldura branca em formato de selo, com perfurações semicirculares côncavas nas quatro bordas. A imagem fica em uma janela retangular central, deixando a margem de papel aparente. O padrão é compartilhado entre a página diária, miniaturas do calendário, páginas livres e PDF.
-
-A moldura do selo também aparece na capa e nas miniaturas. A borda é formada por entalhes semicirculares transparentes; a foto ocupa a janela central, com margem de papel visível.
+Ano fixo: 2027, com 365 dias. O calendário apresenta feriados nacionais e os feriados locais aplicáveis ao Rio de Janeiro/RJ. Pontos facultativos ficam em categoria separada e podem depender de decreto anual.
