@@ -487,7 +487,7 @@ async function restoreBackup(file){
     if(!confirm("Restaurar este backup? Os registros com a mesma data e as páginas com o mesmo identificador serão substituídos. Os demais dados locais serão mantidos."))return;
     for(const entry of data.days){if(typeof entry.image==="string")entry.image=dataURLToBlob(entry.image);await dbPut("days",entry);}
     for(const page of data.freePages){if(Array.isArray(page.photos))page.photos=page.photos.map(x=>typeof x==="string"?dataURLToBlob(x):x);await dbPut("freePages",page);}
-    dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");await ensureThemePages();renderCalendar();updateProgress();if(currentView==="themes")renderThemes();if(currentView==="extras")renderFreePages();toast("Backup restaurado com sucesso.");
+    dayEntries=new Map((await dbGetAll("days")).map(e=>[e.id,e]));freePages=await dbGetAll("freePages");await ensureThemePages();renderCalendar();if(currentView==="day")renderDay();updateProgress();if(currentView==="themes")renderThemes();if(currentView==="extras")renderFreePages();toast("Backup restaurado com sucesso.");
   }catch(e){console.error(e);toast("Não foi possível restaurar este backup.");}
 }
 function bindEvents(){
