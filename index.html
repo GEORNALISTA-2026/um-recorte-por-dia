@@ -111,7 +111,7 @@
     <h2 id="shareTitle">Compartilhar meu mês</h2>
     <p>Crie uma imagem com seus selos postais e envie pelo menu de compartilhamento do celular.</p>
     <div class="modal-field"><label for="shareFormat">FORMATO DA IMAGEM</label><select id="shareFormat"><option value="calendar">Calendário mensal</option><option value="mosaic">Mosaico de lembranças</option><option value="story">Story / Status vertical</option></select></div>
-    <div class="modal-field"><label for="shareCaptionMode">INFORMAÇÕES NA IMAGEM</label><select id="shareCaptionMode"><option value="dates">Fotografias e datas</option><option value="captions">Fotografias, datas e legendas</option><option value="filled">Somente dias preenchidos</option></select></div>
+    <div class="modal-field"><label for="shareCaptionMode">INFORMAÇÕES NA IMAGEM</label><select id="shareCaptionMode"><option value="dates">Fotografias e datas</option><option value="captions">Fotografias, datas e legendas</option></select></div>
     <div class="modal-actions"><button class="secondary-button" id="cancelShareBtn">Cancelar</button><button class="primary-button" id="confirmShareBtn">GERAR E COMPARTILHAR</button></div>
   </div>
 </div>
@@ -216,7 +216,7 @@ function openDay(date){
   const day=$("dayView");day.classList.remove("hidden");day.classList.remove("entering");void day.offsetWidth;day.classList.add("entering");currentView="day";window.scrollTo({top:0,behavior:"smooth"});
 }
 function closeDay(){saveDayNote();$("dayView").classList.add("hidden");$("calendarView").classList.remove("hidden");currentView="calendar";renderCalendar();window.scrollTo({top:0,behavior:"smooth"});}
-function moveDay(delta){saveDayNote();const d=new Date(selectedDate);d.setDate(d.getDate()+delta);if(d.getFullYear()!==TARGET_YEAR)return;selectedDate=d;renderDay();}
+function moveDay(delta){saveDayNote();const d=new Date(selectedDate);d.setDate(d.getDate()+delta);if(d.getFullYear()!==TARGET_YEAR)return;selectedDate=d;currentMonth=d.getMonth();renderDay();}
 function renderDay(){
   const entry=getEntry(selectedDate);$("dayTitle").textContent=formatLong(selectedDate);
   const holiday=holidayFor(selectedDate);if(holiday){$("dayHoliday").textContent=holiday.name+" • "+holiday.scope;$("dayHoliday").classList.remove("hidden");}else $("dayHoliday").classList.add("hidden");
@@ -242,7 +242,7 @@ function turnMonth(delta){
 }
 const THEME_DEFS=[
   {id:"theme-people",title:"Pessoas e afetos",description:"Pessoas importantes, encontros, amizades, família, gestos de carinho e lembranças compartilhadas."},
-  {id:"theme-discoveries",title:"Lugares e descobertas",description:"Viagens, lugares especiais, paisagens, descobertas, detalhes curiosos e experiências novas."}
+  {id:"theme-places",title:"Lugares e descobertas",description:"Viagens, lugares especiais, paisagens, descobertas, detalhes curiosos e experiências novas."}
 ];
 async function ensureThemePages(){
   let changed=false;
@@ -404,9 +404,9 @@ async function makeYearCanvas(){
     ctx.fillStyle="#164c9b";ctx.font="900 28px Arial";ctx.fillText(MONTHS[m].toUpperCase(),x+18,y+40);
     const days=monthEntries(m),offset=new Date(TARGET_YEAR,m,1).getDay(),cw=60,ch=58;
     for(const item of days){
-      const d=item.date.getDate(),pos=offset+d-1,dx=x+14+(pos%7)*64,dy=y+58+Math.floor(pos/7)*60;
+      const d=item.date.getDate(),pos=offset+d-1,dx=x+14+(pos%7)*64,dy=y+58+Math.floor(pos/7)*53;
       ctx.fillStyle="#837c6f";ctx.font="14px Arial";ctx.fillText(String(d),dx,dy+13);
-      if(item.entry&&item.entry.image){const loaded=await loadStamp(item.entry.image);drawStamp(ctx,loaded.image,dx+3,dy+14,46,42);loaded.dispose();}
+      if(item.entry&&item.entry.image){const loaded=await loadStamp(item.entry.image);drawStamp(ctx,loaded.image,dx+3,dy+14,44,32);loaded.dispose();}
     }
     const count=days.filter(z=>z.entry&&z.entry.image).length;ctx.fillStyle="#817d72";ctx.font="14px Arial";ctx.fillText(count+" clicks",x+18,y+h-12);
   }
