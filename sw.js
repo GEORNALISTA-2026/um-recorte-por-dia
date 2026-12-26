@@ -1,6 +1,6 @@
 const CACHE = "um-recorte-por-dia-v1";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
-self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))));
+self.addEventListener("install", event => event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);try{await cache.add("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");}catch(error){console.warn("Conversor HEIC será carregado quando houver conexão.",error);}})()));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))));
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
