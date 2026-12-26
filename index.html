@@ -259,7 +259,7 @@ function renderThemes(){
     const slots=document.createElement("div");slots.className="theme-slots";
     for(let i=0;i<6;i++){
       const slot=document.createElement("button");slot.type="button";slot.className="theme-slot";slot.setAttribute("aria-label","Adicionar fotografia "+(i+1)+" em "+def.title);
-      if(page.photos[i]){const img=document.createElement("img");img.src=safeURL(page.photos[i]);img.alt="Recorte temático";slot.appendChild(img);const rm=document.createElement("button");rm.type="button";rm.className="remove-slot";rm.textContent="×";rm.setAttribute("aria-label","Remover fotografia");rm.addEventListener("click",async ev=>{ev.stopPropagation();page.photos[i]=null;await dbPut("freePages",page);renderThemes();toast("Fotografia retirada da coleção.");});slot.appendChild(rm);}
+      if(page.photos[i]){const img=document.createElement("img");img.src=safeURL(page.photos[i]);img.alt="Recorte temático";slot.appendChild(img);const rm=document.createElement("span");rm.className="remove-slot";rm.setAttribute("role","button");rm.setAttribute("tabindex","0");rm.textContent="×";rm.setAttribute("aria-label","Remover fotografia");rm.addEventListener("click",async ev=>{ev.stopPropagation();page.photos[i]=null;await dbPut("freePages",page);renderThemes();toast("Fotografia retirada da coleção.");});slot.appendChild(rm);}
       else{const plus=document.createElement("span");plus.textContent="＋";const small=document.createElement("small");small.textContent="CLICK "+(i+1);slot.append(plus,small);}
       slot.addEventListener("click",()=>{cropTarget={type:"theme",id:def.id,slot:i};$("freePhotoInput").click();});slots.appendChild(slot);
     }
@@ -328,7 +328,7 @@ async function saveCrop(){
   }else{
     const page=freePages.find(p=>p.id===cropTarget.id);if(page){page.photos=Array.isArray(page.photos)?page.photos:[];if(cropTarget.type==="theme")page.photos[cropTarget.slot]=blob;else page.photos.push(blob);await dbPut("freePages",page);freePages=await dbGetAll("freePages");}
   }
-  closeCrop();if(currentView==="day"){renderDay();renderCalendar();}if(currentView==="themes")renderThemes();if(currentView==="extras")renderFreePages();updateProgress();toast("Click guardado no álbum!");
+  closeCrop();if(currentView==="day"){renderCalendar();renderDay();}if(currentView==="themes")renderThemes();if(currentView==="extras")renderFreePages();updateProgress();toast("Click guardado no álbum!");
 }
 function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});}
 function dataURLToBlob(data){const parts=data.split(","),m=parts[0].match(/:(.*?);/),bin=atob(parts[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m?m[1]:"image/png"});}
